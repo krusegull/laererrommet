@@ -38,14 +38,16 @@ type ParagraphChild = TextRun | CommentRangeStart | CommentRangeEnd | CommentRef
  * Bygger Word-avsnitt for elevteksten med fargekodet utheving (rosa=språk,
  * gult=faglig utviklingsområde, gront=mestring) og ekte OOXML-kommentarer.
  *
- * Kommentar-ankeret (CommentRangeStart/End + CommentReference) plasseres
- * som et nullbredde-anker RETT ETTER den fargelagte teksten, IKKE rundt den
- * - en konkret lærdom fra tidligere testing: når kommentar-rangen wrapper
- * den fargelagte teksten, legger Word sin egen grå "kommentert tekst"-
- * skygge seg over den egendefinerte highlight-fargen når filen åpnes i
- * ekte Word (selv om det ser riktig ut i en nettleser-forhåndsvisning).
- * Holder highlight-fargen på et rent tekst-run utenfor kommentar-rangen
- * unngår dette helt.
+ * Kommentar-rangen (CommentRangeStart/End + CommentReference) WRAPPER den
+ * fargelagte teksten, akkurat som når man setter inn en kommentar manuelt i
+ * ekte Word - dette er bevisst, etter at en tidligere variant som ankret
+ * kommentaren rett etter teksten i stedet (for å unngå en fryktet grå
+ * "kommentert tekst"-skygge over fargen) viste seg å gjøre det vanskelig å
+ * se HVILKEN fargelagte frase en gitt kommentarboble faktisk hørte til -
+ * Words egen koblingslinje/hakeparentes mellom markert tekst og boble
+ * kommer nettopp fra at rangen omslutter teksten. `w:highlight` er uansett
+ * en ren løpe-egenskap på selve tekst-runet, uavhengig av kommentar-
+ * markup - de to skal ikke kunne komme i konflikt i korrekt generert OOXML.
  *
  * `sortedComments` må være sortert stigende på startOffset og ikke-
  * overlappende (garantert server-side i dag). En kommentar kan krysse et
@@ -105,10 +107,10 @@ export function buildElevtekstDocxContent(
       while (eventIdx < events.length && events[eventIdx].offset === next) {
         const ev = events[eventIdx];
         if (ev.kind === "start") {
+          currentChildren.push(new CommentRangeStart(ev.ooxmlId));
           activeHighlight = ev.row.farge ? HIGHLIGHT_BY_FARGE[ev.row.farge] : undefined;
         } else {
           activeHighlight = undefined;
-          currentChildren.push(new CommentRangeStart(ev.ooxmlId));
           currentChildren.push(new CommentRangeEnd(ev.ooxmlId));
           currentChildren.push(new CommentReference(ev.ooxmlId));
           docComments.push({
