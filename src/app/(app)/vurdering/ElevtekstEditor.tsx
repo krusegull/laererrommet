@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { Download, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { cn } from "@/lib/cn";
 import { resolveKarakter } from "@/lib/vurdering/karakter";
-import type { ElevTekstKommentar, KriterieVurdering } from "@/lib/vurdering/types";
+import { resolveKarakterKvalifikator } from "@/lib/vurdering/karakterKvalifikator";
+import type { ElevTekstKommentar, KommentarFarge, KriterieVurdering } from "@/lib/vurdering/types";
 import type { MalSummary, ElevTekstDetail, ElevTekstSummary } from "./types";
 import { AnnotatedText } from "./AnnotatedText";
 
@@ -51,6 +52,7 @@ export function ElevtekstEditor() {
   const [formTittel, setFormTittel] = useState("");
   const [formTekst, setFormTekst] = useState("");
   const [formDato, setFormDato] = useState(todayIso());
+  const [formErTentamen, setFormErTentamen] = useState(false);
   const [creating, setCreating] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,6 +60,10 @@ export function ElevtekstEditor() {
   const [loadingSelected, setLoadingSelected] = useState(false);
   const [scoreDraft, setScoreDraft] = useState<string>("");
   const [feedbackDraft, setFeedbackDraft] = useState("");
+  const [feedForwardDraft, setFeedForwardDraft] = useState("");
+  const [maalContext, setMaalContext] = useState<ElevTekstDetail["maalContext"]>(null);
+  const [fokusInstruksDraft, setFokusInstruksDraft] = useState("");
+  const [savingFokusInstruks, setSavingFokusInstruks] = useState(false);
   const [kriterieVurderingDraft, setKriterieVurderingDraft] = useState<KriterieVurdering[] | null>(null);
   const [savingVurdering, setSavingVurdering] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -104,13 +110,40 @@ export function ElevtekstEditor() {
         setSelected(data.tekst);
         setScoreDraft(data.tekst.score != null ? String(data.tekst.score) : "");
         setFeedbackDraft(data.tekst.tilbakemelding ?? "");
+        setFeedForwardDraft(data.tekst.feedForward ?? "");
+        setMaalContext(data.tekst.maalContext);
         setKriterieVurderingDraft(data.tekst.kriterieVurdering);
         setCalibratedWithCount(null);
         setKommentarer(data.tekst.kommentarer);
+        setFokusInstruksDraft("");
+        fetchJson<{ maal: { fokusInstruks: string | null } | null }>(
+          `/api/vurdering/maal?studentId=${data.tekst.studentId}&malId=${data.tekst.malId}`
+        )
+          .then((maalData) => setFokusInstruksDraft(maalData.maal?.fokusInstruks ?? ""))
+          .catch(() => {});
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoadingSelected(false));
   }, [selectedId]);
+
+  async function handleSaveFokusInstruks() {
+    if (!selected) return;
+    setSavingFokusInstruks(true);
+    try {
+      await fetchJson("/api/vurdering/maal", {
+        method: "POST",
+        body: JSON.stringify({
+          studentId: selected.studentId,
+          malId: selected.malId,
+          fokusInstruks: fokusInstruksDraft.trim() || null,
+        }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klarte ikke å lagre fokus-instruksen");
+    } finally {
+      setSavingFokusInstruks(false);
+    }
+  }
 
   async function handleCreate() {
     if (!formClassId || !formClassStudentId || !formMalId || !formTittel.trim() || !formTekst.trim()) return;
@@ -125,6 +158,7 @@ export function ElevtekstEditor() {
           tittel: formTittel.trim(),
           tekst: formTekst,
           dato: formDato,
+          erTentamen: formErTentamen,
         }),
       });
       setTekster((prev) => [
@@ -149,6 +183,7 @@ export function ElevtekstEditor() {
       setFormTittel("");
       setFormTekst("");
       setFormDato(todayIso());
+      setFormErTentamen(false);
       setSelectedId(data.tekst.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Klarte ikke å lagre elevteksten");
@@ -174,10 +209,16 @@ export function ElevtekstEditor() {
       const score = scoreDraft.trim() === "" ? null : Number(scoreDraft);
       const data = await fetchJson<{ tekst: ElevTekstDetail }>(`/api/vurdering/elevtekster/${selected.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ score, tilbakemelding: feedbackDraft, kriterieVurdering: kriterieVurderingDraft }),
+        body: JSON.stringify({
+          score,
+          tilbakemelding: feedbackDraft,
+          feedForward: feedForwardDraft,
+          kriterieVurdering: kriterieVurderingDraft,
+        }),
       });
       setSelected(data.tekst);
       setKriterieVurderingDraft(data.tekst.kriterieVurdering);
+      setMaalContext(data.tekst.maalContext);
       setTekster((prev) =>
         prev.map((t) => (t.id === data.tekst.id ? { ...t, score: data.tekst.score, karakter: data.tekst.karakter } : t))
       );
@@ -195,12 +236,16 @@ export function ElevtekstEditor() {
       const data = await fetchJson<{
         score: number;
         tilbakemelding: string;
+        feedForward: string;
+        maalContext: ElevTekstDetail["maalContext"];
         kriterieVurdering: KriterieVurdering[];
         calibratedWithCount: number;
         kommentarer: ElevTekstKommentar[];
       }>(`/api/vurdering/elevtekster/${selected.id}/ai-forslag`, { method: "POST" });
       setScoreDraft(String(data.score));
       setFeedbackDraft(data.tilbakemelding);
+      setFeedForwardDraft(data.feedForward);
+      setMaalContext(data.maalContext);
       setKriterieVurderingDraft(data.kriterieVurdering);
       setCalibratedWithCount(data.calibratedWithCount);
       setKommentarer((prev) => [...prev, ...data.kommentarer]);
@@ -211,12 +256,17 @@ export function ElevtekstEditor() {
     }
   }
 
-  async function handleAddComment(startOffset: number, endOffset: number, kommentarTekst: string) {
+  async function handleAddComment(
+    startOffset: number,
+    endOffset: number,
+    kommentarTekst: string,
+    farge: KommentarFarge | null
+  ) {
     if (!selected) return;
     try {
       const data = await fetchJson<{ kommentar: ElevTekstKommentar }>(
         `/api/vurdering/elevtekster/${selected.id}/kommentarer`,
-        { method: "POST", body: JSON.stringify({ startOffset, endOffset, kommentar: kommentarTekst }) }
+        { method: "POST", body: JSON.stringify({ startOffset, endOffset, kommentar: kommentarTekst, farge }) }
       );
       setKommentarer((prev) => [...prev, data.kommentar]);
     } catch (e) {
@@ -233,6 +283,23 @@ export function ElevtekstEditor() {
     } catch (e) {
       setKommentarer(previous);
       setError(e instanceof Error ? e.message : "Klarte ikke å slette kommentaren");
+    }
+  }
+
+  async function handleUpdateFarge(kommentarId: string, farge: KommentarFarge | null) {
+    if (!selected) return;
+    const previous = kommentarer;
+    const target = kommentarer.find((k) => k.id === kommentarId);
+    if (!target) return;
+    setKommentarer((prev) => prev.map((k) => (k.id === kommentarId ? { ...k, farge } : k)));
+    try {
+      await fetchJson(`/api/vurdering/elevtekster/${selected.id}/kommentarer/${kommentarId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ kommentar: target.kommentar, farge }),
+      });
+    } catch (e) {
+      setKommentarer(previous);
+      setError(e instanceof Error ? e.message : "Klarte ikke å oppdatere fargen");
     }
   }
 
@@ -258,6 +325,10 @@ export function ElevtekstEditor() {
   const livePreviewKarakter = selected
     ? resolveKarakter(scoreDraft.trim() === "" ? null : Number(scoreDraft), selected.skala)
     : null;
+  const livePreviewKvalifikator =
+    selected && scoreDraft.trim() !== ""
+      ? resolveKarakterKvalifikator(Number(scoreDraft), selected.skala)
+      : null;
 
   if (loadingTekster) {
     return (
@@ -366,6 +437,18 @@ export function ElevtekstEditor() {
                   />
                 </div>
 
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={formErTentamen}
+                    onChange={(e) => setFormErTentamen(e.target.checked)}
+                    className="rounded border-line"
+                  />
+                  <span className="text-foreground">
+                    Dette er en tentamen/sluttvurdering (ikke en løpende tekst skrevet underveis)
+                  </span>
+                </label>
+
                 <label className="flex flex-col gap-1.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-foreground">Tekst</span>
@@ -463,14 +546,34 @@ export function ElevtekstEditor() {
                         {new Date(selected.dato).toLocaleDateString("nb-NO")}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      aria-label={"Slett " + selected.tittel}
-                      onClick={() => handleDelete(selected.id)}
-                      className="text-foreground/30 hover:text-error"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {selected.karakter ? (
+                        <a
+                          href={`/api/vurdering/elevtekster/${selected.id}/eksport`}
+                          download
+                          aria-label={"Eksporter " + selected.tittel + " til Word"}
+                          className="text-foreground/30 hover:text-primary"
+                        >
+                          <Download size={16} />
+                        </a>
+                      ) : (
+                        <span
+                          title="Sett en karakter før du eksporterer"
+                          aria-label="Eksport krever karakter"
+                          className="text-foreground/15"
+                        >
+                          <Download size={16} />
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={"Slett " + selected.tittel}
+                        onClick={() => handleDelete(selected.id)}
+                        className="text-foreground/30 hover:text-error"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 }
               >
@@ -480,6 +583,7 @@ export function ElevtekstEditor() {
                     comments={kommentarer}
                     onAddComment={handleAddComment}
                     onDeleteComment={handleDeleteComment}
+                    onUpdateFarge={handleUpdateFarge}
                   />
 
                   <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
@@ -497,7 +601,14 @@ export function ElevtekstEditor() {
                         className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                       {livePreviewKarakter && (
-                        <span className="text-sm font-medium text-success">→ Karakter {livePreviewKarakter}</span>
+                        <span className="text-sm font-medium text-success">
+                          → Karakter {livePreviewKarakter}
+                          {livePreviewKvalifikator?.paaGrensenTil
+                            ? ` (på grensen til ${livePreviewKvalifikator.paaGrensenTil})`
+                            : livePreviewKvalifikator?.kvalifikator
+                              ? ` (${livePreviewKvalifikator.kvalifikator})`
+                              : ""}
+                        </span>
                       )}
                       {selected.skala.length === 0 && (
                         <span className="text-xs text-foreground/40">
@@ -506,7 +617,7 @@ export function ElevtekstEditor() {
                       )}
                     </div>
                     <label className="flex flex-col gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Samlet tilbakemelding</span>
+                      <span className="font-medium text-foreground">Tilbakemelding (hvordan gikk det)</span>
                       <textarea
                         value={feedbackDraft}
                         onChange={(e) => setFeedbackDraft(e.target.value)}
@@ -516,6 +627,30 @@ export function ElevtekstEditor() {
                       />
                     </label>
                   </div>
+
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-foreground">Dette bør du jobbe videre med (2-3 korte punkter)</span>
+                      {maalContext && (
+                        <span className="text-xs text-foreground/50">
+                          {maalContext.distance <= 0
+                            ? `Allerede på/over karakter ${maalContext.label}`
+                            : `${maalContext.distance} p igjen til karakter ${maalContext.label}`}
+                        </span>
+                      )}
+                    </div>
+                    <textarea
+                      value={feedForwardDraft}
+                      onChange={(e) => setFeedForwardDraft(e.target.value)}
+                      rows={3}
+                      placeholder={
+                        selected.erTentamen
+                          ? "2-3 konkrete råd til neste prøve/termin, ett per linje..."
+                          : "2-3 konkrete neste skritt eleven kan gjøre i teksten de skriver nå, ett per linje..."
+                      }
+                      className="rounded-button border border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
 
                   {kriterieVurderingDraft && kriterieVurderingDraft.length > 0 && (
                     <div className="flex flex-col gap-2 rounded-button border border-line p-3">
@@ -541,6 +676,27 @@ export function ElevtekstEditor() {
                     </div>
                   )}
 
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">
+                      Fokus for KI-tilbakemelding til denne eleven (valgfritt)
+                    </span>
+                    <div className="flex items-start gap-2">
+                      <textarea
+                        value={fokusInstruksDraft}
+                        onChange={(e) => setFokusInstruksDraft(e.target.value)}
+                        onBlur={handleSaveFokusInstruks}
+                        rows={1}
+                        placeholder="F.eks. «Mer på grammatikk» eller «Mer på innhold og refleksjon, mindre på språk»"
+                        className="flex-1 rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      />
+                      {savingFokusInstruks && <span className="pt-2 text-xs text-foreground/40">Lagrer…</span>}
+                    </div>
+                    <span className="text-xs text-foreground/40">
+                      Gjelder for denne eleven på denne malen - brukes automatisk neste gang du ber om et
+                      KI-forslag, også for andre tekster.
+                    </span>
+                  </label>
+
                   <div className="flex items-center gap-2">
                     <Button
                       type="button"
@@ -556,9 +712,11 @@ export function ElevtekstEditor() {
                     </Button>
                   </div>
                   <p className="text-xs text-foreground/50">
-                    KI-forslaget fyller ut poengsum og tilbakemelding under, og legger inn noen kommentarer
-                    direkte i teksten over - se gjennom og rediger/slett før du lagrer. Elevteksten sendes
-                    til Claude (Anthropic) sin API for å lage forslaget.
+                    KI-forslaget fyller ut poengsum, tilbakemelding og 2-3 prioriterte punkter under, og
+                    legger inn fargekodede kommentarer direkte i teksten over (rosa = språk, gult = faglig
+                    utviklingsområde, grønt = mestring) - antallet kommentarer tilpasses poengsummen (færre,
+                    mer konsentrerte ved lav poengsum). Se gjennom og rediger/slett før du lagrer.
+                    Elevteksten sendes til Claude (Anthropic) sin API for å lage forslaget.
                   </p>
                   {calibratedWithCount !== null && (
                     <p className="text-xs text-foreground/50">

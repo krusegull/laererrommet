@@ -429,6 +429,11 @@ model Maal {
   /// Karakter-label læreren vurderer som realistisk oppnåelig.
   laererMaal String?
   notat      String?
+  /// Lærerens instruks til KI-en om hva DENNE eleven spesielt trenger
+  /// tilbakemelding på (f.eks. "mer på grammatikk", "mer på innhold enn
+  /// språk") - sendes med i ai-forslag-prompten for denne elev+mal-
+  /// kombinasjonen. Ikke en karaktermål-relatert notis (se `notat`).
+  fokusInstruks String?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
@@ -463,7 +468,18 @@ model ElevTekst {
   /// vurdering. Gir et transparent regnestykke for hvordan sluttpoengsummen
   /// ble satt sammen.
   kriterieVurdering Json?
+  /// Den helhetlige feed-back-syntesen (hvordan gikk det, oppgavenivå,
+  /// knyttet til rubrikken) - IKKE stedet for handlingsråd, se feedForward.
   tilbakemelding String?
+  /// Ett konkret, prioritert neste-skritt-råd (feed forward, Hattie &
+  /// Timperley) - adskilt fra tilbakemelding slik at eleven ser ÉN handling å
+  /// gjøre neste gang, ikke en liste. Null ved manuell vurdering uten utfylt
+  /// felt.
+  feedForward String?
+  /// Om teksten er en tentamen/sluttvurdering (karakteren teller, ingen
+  /// umiddelbar revisjon) eller en løpende tekst skrevet underveis. Styrer
+  /// hvordan "neste skritt" rammes inn. Default false (underveis).
+  erTentamen Boolean @default(false)
   dato           DateTime       @default(now())
   kommentarer    ElevTekstKommentar[]
   createdAt      DateTime       @default(now())
@@ -487,6 +503,10 @@ model ElevTekstKommentar {
   kommentar   String
   /// "laerer" (lagt til manuelt) eller "ki" (foreslått av et KI-forslag).
   kilde       String    @default("laerer")
+  /// Fargekategori for visning (rosa=språk, gult=faglig utviklingsområde,
+  /// gront=mestring) - null for eldre kommentarer uten kategori (vises uten
+  /// utheving). Brukes både i app-forhåndsvisningen og i Word-eksporten.
+  farge       String?
   createdAt   DateTime  @default(now())
 
   @@index([elevTekstId])

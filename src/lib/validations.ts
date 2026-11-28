@@ -440,6 +440,7 @@ export const elevTekstCreateSchema = z.object({
   dato: z.string().optional(),
   score: z.number().int().min(0).max(100).optional().nullable(),
   tilbakemelding: z.string().trim().max(5000).optional(),
+  erTentamen: z.boolean().optional(),
 });
 
 export const maalUpsertSchema = z.object({
@@ -448,18 +449,23 @@ export const maalUpsertSchema = z.object({
   elevMaal: z.string().trim().max(50).optional().nullable(),
   laererMaal: z.string().trim().max(50).optional().nullable(),
   notat: z.string().trim().max(1000).optional().nullable(),
+  fokusInstruks: z.string().trim().max(500).optional().nullable(),
 });
+
+export const elevTekstKommentarFargeSchema = z.enum(["rosa", "gult", "gront"]);
 
 export const elevTekstKommentarCreateSchema = z
   .object({
     startOffset: z.number().int().min(0),
     endOffset: z.number().int().min(0),
     kommentar: z.string().trim().min(1, "Kommentaren kan ikke være tom").max(1000),
+    farge: elevTekstKommentarFargeSchema.optional().nullable(),
   })
   .refine((d) => d.endOffset > d.startOffset, { message: "Ugyldig tekstutvalg" });
 
 export const elevTekstKommentarUpdateSchema = z.object({
   kommentar: z.string().trim().min(1, "Kommentaren kan ikke være tom").max(1000),
+  farge: elevTekstKommentarFargeSchema.optional().nullable(),
 });
 
 export const kriterieVurderingEntrySchema = z.object({
@@ -477,6 +483,8 @@ export const elevTekstUpdateSchema = z.object({
   dato: z.string().optional(),
   score: z.number().int().min(0).max(100).optional().nullable(),
   tilbakemelding: z.string().trim().max(5000).optional().nullable(),
+  feedForward: z.string().trim().max(600).optional().nullable(),
+  erTentamen: z.boolean().optional(),
   kriterieVurdering: z.array(kriterieVurderingEntrySchema).max(30).optional().nullable(),
 });
 

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { elevTekstCreateSchema } from "@/lib/validations";
 import { resolveStudentLink } from "@/lib/vurdering/resolveStudentLink";
 import { resolveKarakter } from "@/lib/vurdering/karakter";
+import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
 import type { SkalaEntry } from "@/lib/vurdering/types";
 
 export async function GET(request: Request) {
@@ -93,10 +94,19 @@ export async function POST(request: Request) {
       score,
       karakter,
       tilbakemelding: parsed.data.tilbakemelding,
+      erTentamen: parsed.data.erTentamen ?? false,
       dato,
     },
     include: { student: true, mal: { select: { id: true, name: true, skala: true } } },
   });
+
+  const maalRow = await prisma.maal.findUnique({ where: { studentId_malId: { studentId, malId: mal.id } } });
+  const maalContext = computeGoalContext(
+    tekst.score,
+    tekst.mal.skala as unknown as SkalaEntry[],
+    maalRow?.elevMaal ?? null,
+    maalRow?.laererMaal ?? null
+  );
 
   return NextResponse.json({
     tekst: {
@@ -110,6 +120,9 @@ export async function POST(request: Request) {
       score: tekst.score,
       karakter: tekst.karakter,
       tilbakemelding: tekst.tilbakemelding,
+      feedForward: tekst.feedForward,
+      erTentamen: tekst.erTentamen,
+      maalContext,
       kriterieVurdering: tekst.kriterieVurdering,
       kommentarer: [] as const,
       skala: tekst.mal.skala,

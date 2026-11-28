@@ -8,7 +8,12 @@ export interface MalOversikt {
   entries: { dato: string; score: number; karakter: string | null }[];
   /** Snitt poengsum blant ALLE elever denne læreren har vurdert for denne malen (inkl. denne eleven). */
   cohortAverage: number | null;
-  maal: { elevMaal: string | null; laererMaal: string | null; notat: string | null } | null;
+  maal: {
+    elevMaal: string | null;
+    laererMaal: string | null;
+    notat: string | null;
+    fokusInstruks: string | null;
+  } | null;
 }
 
 /**
@@ -57,6 +62,7 @@ export async function getStudentOversikt(studentId: string, userId: string): Pro
               elevMaal: maalByMal.get(t.malId)!.elevMaal,
               laererMaal: maalByMal.get(t.malId)!.laererMaal,
               notat: maalByMal.get(t.malId)!.notat,
+              fokusInstruks: maalByMal.get(t.malId)!.fokusInstruks,
             }
           : null,
       });

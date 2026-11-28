@@ -6,9 +6,10 @@ import { Prisma } from "@/generated/prisma/client";
 import { elevTekstUpdateSchema } from "@/lib/validations";
 import { getOwnedElevTekst } from "@/lib/vurdering/getOwnedElevTekst";
 import { resolveKarakter } from "@/lib/vurdering/karakter";
+import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
 import type { SkalaEntry } from "@/lib/vurdering/types";
 
-function serialize(tekst: Awaited<ReturnType<typeof getOwnedElevTekst>>) {
+function serialize(tekst: Awaited<ReturnType<typeof getOwnedElevTekst>>, maalContext: ReturnType<typeof computeGoalContext>) {
   if (!tekst) return null;
   return {
     id: tekst.id,
@@ -22,18 +23,34 @@ function serialize(tekst: Awaited<ReturnType<typeof getOwnedElevTekst>>) {
     karakter: tekst.karakter,
     kriterieVurdering: tekst.kriterieVurdering,
     tilbakemelding: tekst.tilbakemelding,
+    feedForward: tekst.feedForward,
+    erTentamen: tekst.erTentamen,
+    maalContext,
     kommentarer: tekst.kommentarer.map((k) => ({
       id: k.id,
       startOffset: k.startOffset,
       endOffset: k.endOffset,
       kommentar: k.kommentar,
       kilde: k.kilde,
+      farge: k.farge,
       createdAt: k.createdAt.toISOString(),
     })),
     skala: tekst.mal.skala,
     dato: tekst.dato.toISOString(),
     updatedAt: tekst.updatedAt.toISOString(),
   };
+}
+
+async function getMaalContext(tekst: NonNullable<Awaited<ReturnType<typeof getOwnedElevTekst>>>) {
+  const maal = await prisma.maal.findUnique({
+    where: { studentId_malId: { studentId: tekst.studentId, malId: tekst.malId } },
+  });
+  return computeGoalContext(
+    tekst.score,
+    tekst.mal.skala as unknown as SkalaEntry[],
+    maal?.elevMaal ?? null,
+    maal?.laererMaal ?? null
+  );
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
@@ -48,7 +65,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tek
     return NextResponse.json({ error: "Fant ikke elevteksten" }, { status: 404 });
   }
 
-  return NextResponse.json({ tekst: serialize(tekst) });
+  const maalContext = await getMaalContext(tekst);
+  return NextResponse.json({ tekst: serialize(tekst, maalContext) });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
@@ -83,6 +101,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ te
       ...(parsed.data.dato !== undefined ? { dato: new Date(parsed.data.dato) } : {}),
       ...(parsed.data.score !== undefined ? { score: parsed.data.score, karakter } : {}),
       ...(parsed.data.tilbakemelding !== undefined ? { tilbakemelding: parsed.data.tilbakemelding } : {}),
+      ...(parsed.data.feedForward !== undefined ? { feedForward: parsed.data.feedForward } : {}),
+      ...(parsed.data.erTentamen !== undefined ? { erTentamen: parsed.data.erTentamen } : {}),
       ...(parsed.data.kriterieVurdering !== undefined
         ? {
             kriterieVurdering:
@@ -99,7 +119,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ te
     },
   });
 
-  return NextResponse.json({ tekst: serialize(updated) });
+  const maalContext = await getMaalContext(updated);
+  return NextResponse.json({ tekst: serialize(updated, maalContext) });
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {

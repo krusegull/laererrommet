@@ -985,3 +985,95 @@ de andre (som fortsatt kan være absolutte/manuelle), og nok datapunkter
 per elev til at "utvikling" er meningsfullt å regne ut.
 
 Ikke bygg før det bes om.
+
+## Elevutvikling over tid, synlig når en ny elevtekst vurderes (nevnt 2026-11-28)
+
+Brukeren ønsker å kunne hente opp tidligere tilbakemeldinger eleven har
+fått og sammenligne med tidligere innleverte tekster, og få vist - typisk
+når en NY tekst vurderes (i `ElevtekstEditor`, ikke bare på en separat
+side) - om eleven har **forbedret seg, ligget nøytralt, eller blitt
+dårligere** siden sist. Eksplisitt presisert: **skal ikke bygges ennå**,
+men det som trengs for å bygge det senere må faktisk lagres nå.
+
+Viktig avklaring: det meste av dette finnes faktisk ALLEREDE, bare ikke
+på stedet brukeren etterspør det. `src/lib/vurdering/trend.ts`
+(`computeTrend`) regner allerede ut "oppadgaende"/"nedadgaende"/"stabil"
+fra en liste poengsummer (sammenligner snitt i andre halvdel mot første
+halvdel, 8-poengs terskel), og `src/app/(app)/logg/[id]/VurderingsUtviklingClient.tsx`
+viser allerede denne trenden + en graf over alle elevtekster for en gitt
+elev+mal, hentet via `src/lib/vurdering/getStudentOversikt.ts`. Dette
+ligger i dag KUN på elevens egen Logg-side (`/logg/[id]`), ikke inne i
+selve vurderings-/rettearbeidet.
+
+Alt datagrunnlaget som trengs er allerede lagret og slettes aldri
+automatisk: `ElevTekst` har `score`, `karakter`, `tilbakemelding`,
+`feedForward`, `kriterieVurdering` og `dato` per innlevering, koblet til
+både `studentId` og `malId`. Den faktiske gjenstående jobben når dette
+skal bygges er trolig bare: kall `getStudentOversikt`/samme spørringsmønster
+fra `ElevtekstEditor` også (ikke bare fra Logg-siden), og vis
+`computeTrend`-resultatet + evt. forrige tekst sin tilbakemelding et sted
+i vurderingspanelet - ingen ny lagring skulle være nødvendig.
+
+Uavklart når dette bygges:
+- Per vurderingsmal (mest presist, samme rubrikk) eller på tvers av ulike
+  maler (mer generell skriveutvikling - `computeTrend` tar i dag bare en
+  ren poengsum-liste, så det er teknisk mulig, men pedagogisk usikkert om
+  det gir mening å sammenligne på tvers av helt ulike oppgavetyper).
+- Bør trenden ta hensyn til `erTentamen` (sluttvurdering) vs. løpende
+  tekster - er disse reelt sammenlignbare på samme skala?
+- Skal dette vises til eleven også (ingen egen elev-innlogging i appen i
+  dag), eller kun læreren?
+
+Henger sammen med "Ferdige tilbakemeldinger + elevnivå samlet" (over) og
+den generelle, fremtidige kalibrerings-/historikk-satsingen skissert i
+Fase B av "Fargekodet, pedagogisk Word-vurdering"-planen
+(branch `vurdering-fargekodet-vurdering`).
+
+Ikke bygg før det bes om.
+
+## Forskningsforankrede forslag til videre bygging i Vurdering (research 2026-11-28)
+
+Etter spørsmål fra brukeren ("Bruk forskning, kom med forslag") ble fem
+temaer undersøkt spesifikt for hull i det allerede bygde
+vurderingsverktøyet. Fargekodet-bias-fikset (ikke straffe tekster som
+fremstår som andrespråk - Monash 2025-studie om AES-skåringsfeil som øker
+for tekster KI-en oppfatter som ikke-morsmål) er allerede implementert
+direkte i `ai-forslag/route.ts`. De resterende, IKKE bygget ennå:
+
+1. **"Lukke løkka" - vise om forrige fremovermelding ble fulgt opp**
+   (høyest verdi, lav-middels kostnad). Carless & Boud (2018),
+   *Assessment & Evaluation in Higher Education* 43(8):1315-1325,
+   DOI [10.1080/02602938.2018.1463354](https://doi.org/10.1080/02602938.2018.1463354):
+   god tilbakemelding er ikke nok - eleven må forstå og HANDLE på den, og
+   å vise eksplisitt om forrige råd ble fulgt er det som faktisk er knyttet
+   til fremgang, ikke tilbakemeldingens kvalitet alene. Konkret: når en ny
+   `ElevTekst` vurderes for en elev+mal der det finnes en tidligere vurdert
+   tekst, hent forrige teksts `feedForward` og la KI-en (eller en enkel
+   visning) markere om det ser ut som eleven har fulgt opp - gjenbruker
+   `getStudentOversikt`/samme spørringsmønster som allerede finnes for
+   utviklingsgrafen.
+2. **Vise vurderingskriterier til eleven FØR de skriver** (middels verdi,
+   lav kostnad). Hatties tredje spørsmål ("Where am I going?") - tydelige
+   suksesskriterier før oppgaven, ikke bare tilbakemelding etterpå.
+   Direkte kausal evidens for akkurat "del ut kriteriene før skriving →
+   bedre resultat" er tynnere enn for feed-back/feed-forward-forskningen,
+   men det konseptuelle argumentet er solid og kostnaden lav: en enkel
+   "del ut kriteriene"-eksport (gjenbruker Word-eksport-mønsteret) før
+   oppgaven gis, ikke et nytt system.
+3. **Flagge usikre/ekstreme KI-poengandeler for ekstra gjennomgang** (lav
+   kostnad, svakere/indirekte evidensgrunnlag - ingen studie fant direkte
+   på "automation bias" i KI-essayvurdering spesifikt, kun beslektet
+   evidens om at LLM-er kan overrose/hallusinere). Utvider den allerede
+   eksisterende filosofien i `ai-forslag/route.ts` (server stoler aldri på
+   KI-ens egen matte) til også å flagge når en poengandel er 0/100 eller
+   sterkt avvikende fra kalibreringseksemplene, som en hint til læreren om
+   å se ekstra nøye etter - IKKE en tvungen gjennomgangskø (for tynt
+   evidensgrunnlag til å rettferdiggjøre det).
+4. **Elev-egenvurdering før lærer/KI-vurdering** ("vurdering SOM læring",
+   allerede en uavklart idé i den opprinnelige Vurdering-notatet øverst i
+   denne fila) - blandet, svakt evidensgrunnlag (noen få små studier,
+   ingen klar konsensus, og motstridende funn om selvvurdering vs.
+   medelevvurdering). Krever dessuten en elev-vendt flate appen ikke har
+   i dag (ingen elev-innlogging). **Lavest prioritet - ikke bygg.**
+
+Ikke bygg noen av disse før det bes om.
