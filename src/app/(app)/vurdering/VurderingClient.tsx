@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -36,6 +36,8 @@ function MalerEditor() {
   const [kriterierDraft, setKriterierDraft] = useState<Kriterium[]>([]);
   const [skalaDraft, setSkalaDraft] = useState<SkalaEntry[]>([]);
   const [savingKriterier, setSavingKriterier] = useState(false);
+  const [uploadingKriterier, setUploadingKriterier] = useState(false);
+  const [uploadSuccessCount, setUploadSuccessCount] = useState<number | null>(null);
   const [savingSkala, setSavingSkala] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,6 +136,33 @@ function MalerEditor() {
       setError(e instanceof Error ? e.message : "Klarte ikke å lagre kriteriene");
     } finally {
       setSavingKriterier(false);
+    }
+  }
+
+  async function handleKriterierFileUpload(file: File) {
+    if (!mal) return;
+    setUploadingKriterier(true);
+    setUploadSuccessCount(null);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const res = await fetch(`/api/vurdering/maler/${mal.id}/kriterier/fra-fil`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Klarte ikke å tolke filen");
+      const extracted: Kriterium[] = data.kriterier.map((k: Omit<Kriterium, "id">) => ({
+        ...k,
+        id: crypto.randomUUID(),
+      }));
+      setKriterierDraft(extracted);
+      setUploadSuccessCount(extracted.length);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klarte ikke å tolke filen");
+    } finally {
+      setUploadingKriterier(false);
     }
   }
 
@@ -312,10 +341,26 @@ function MalerEditor() {
                   />
                 </div>
               ))}
-              <div className="flex items-center justify-between">
-                <Button type="button" variant="secondary" size="sm" onClick={addKriterium}>
-                  <Plus size={14} /> Nytt kriterium
-                </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="secondary" size="sm" onClick={addKriterium}>
+                    <Plus size={14} /> Nytt kriterium
+                  </Button>
+                  <div className="flex items-center gap-2 rounded-button border border-dashed border-line px-2 py-1 text-sm text-foreground/60">
+                    <Upload size={14} className="shrink-0" />
+                    <input
+                      type="file"
+                      accept=".docx,.pdf,.txt"
+                      disabled={uploadingKriterier}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (f) handleKriterierFileUpload(f);
+                      }}
+                      className="text-xs file:mr-2 file:rounded-button file:border-0 file:bg-primary/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-primary"
+                    />
+                  </div>
+                </div>
                 <Button
                   type="button"
                   size="sm"
@@ -326,6 +371,11 @@ function MalerEditor() {
                   Lagre kriterier
                 </Button>
               </div>
+              {uploadSuccessCount !== null && (
+                <p className="text-sm text-success">
+                  Hentet {uploadSuccessCount} kriterier fra filen. Se gjennom og juster før du lagrer.
+                </p>
+              )}
               {!kriterierNamesOk && (
                 <p className="text-sm text-error">Alle kriteriene må ha et navn før du kan lagre.</p>
               )}

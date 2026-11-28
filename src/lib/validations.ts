@@ -177,6 +177,13 @@ export const LESSON_PLAN_ALLOWED_FILE_TYPES = [
   "image/jpeg",
 ] as const;
 
+export const KRITERIER_FILE_MAX_SIZE = 5 * 1024 * 1024; // 5 MB - ren tekst, ikke bilde/video
+export const KRITERIER_FILE_ALLOWED_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+] as const;
+
 export const lessonPlanSchema = z.object({
   title: z.string().trim().min(1, "Tittel er påkrevd").max(200),
   subject: z.enum(LESSON_PLAN_SUBJECTS),
