@@ -498,6 +498,10 @@ model ElevTekstKommentar {
   kommentar   String
   /// "laerer" (lagt til manuelt) eller "ki" (foreslått av et KI-forslag).
   kilde       String    @default("laerer")
+  /// Fargekategori for visning (rosa=språk, gult=faglig utviklingsområde,
+  /// gront=mestring) - null for eldre kommentarer uten kategori (vises uten
+  /// utheving). Brukes både i app-forhåndsvisningen og i Word-eksporten.
+  farge       String?
   createdAt   DateTime  @default(now())
 
   @@index([elevTekstId])

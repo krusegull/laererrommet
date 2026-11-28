@@ -34,7 +34,10 @@ export async function PATCH(
 
   const updated = await prisma.elevTekstKommentar.update({
     where: { id: kommentarId },
-    data: { kommentar: parsed.data.kommentar },
+    data: {
+      kommentar: parsed.data.kommentar,
+      ...(parsed.data.farge !== undefined ? { farge: parsed.data.farge } : {}),
+    },
   });
 
   return NextResponse.json({
@@ -44,6 +47,7 @@ export async function PATCH(
       endOffset: updated.endOffset,
       kommentar: updated.kommentar,
       kilde: updated.kilde,
+      farge: updated.farge,
       createdAt: updated.createdAt.toISOString(),
     },
   });

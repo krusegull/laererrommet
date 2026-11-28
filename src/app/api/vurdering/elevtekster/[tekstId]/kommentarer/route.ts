@@ -47,6 +47,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tek
       endOffset: parsed.data.endOffset,
       kommentar: parsed.data.kommentar,
       kilde: "laerer",
+      farge: parsed.data.farge ?? null,
     },
   });
 
@@ -57,6 +58,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tek
       endOffset: kommentar.endOffset,
       kommentar: kommentar.kommentar,
       kilde: kommentar.kilde,
+      farge: kommentar.farge,
       createdAt: kommentar.createdAt.toISOString(),
     },
   });

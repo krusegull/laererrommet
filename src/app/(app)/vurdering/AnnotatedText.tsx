@@ -4,7 +4,26 @@ import { useRef, useState } from "react";
 import { Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import type { ElevTekstKommentar } from "@/lib/vurdering/types";
+import type { ElevTekstKommentar, KommentarFarge } from "@/lib/vurdering/types";
+
+const FARGE_OPTIONS: { value: KommentarFarge; label: string }[] = [
+  { value: "rosa", label: "Rosa (språk)" },
+  { value: "gult", label: "Gult (faglig)" },
+  { value: "gront", label: "Grønt (mestring)" },
+];
+
+const MARK_CLASS_BY_FARGE: Record<KommentarFarge | "ingen", string> = {
+  rosa: "bg-pink-200",
+  gult: "bg-yellow-200",
+  gront: "bg-green-200",
+  ingen: "bg-primary/20",
+};
+
+const DOT_CLASS_BY_FARGE: Record<KommentarFarge, string> = {
+  rosa: "bg-pink-400",
+  gult: "bg-yellow-400",
+  gront: "bg-green-500",
+};
 
 function offsetWithinContainer(container: Node, node: Node, nodeOffset: number): number {
   let offset = 0;
@@ -42,15 +61,23 @@ export function AnnotatedText({
   comments,
   onAddComment,
   onDeleteComment,
+  onUpdateFarge,
 }: {
   text: string;
   comments: ElevTekstKommentar[];
-  onAddComment: (startOffset: number, endOffset: number, kommentar: string) => Promise<void>;
+  onAddComment: (
+    startOffset: number,
+    endOffset: number,
+    kommentar: string,
+    farge: KommentarFarge | null
+  ) => Promise<void>;
   onDeleteComment: (id: string) => void;
+  onUpdateFarge: (id: string, farge: KommentarFarge | null) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null);
   const [draftComment, setDraftComment] = useState("");
+  const [draftFarge, setDraftFarge] = useState<KommentarFarge>("gult");
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [selectionError, setSelectionError] = useState<string | null>(null);
@@ -76,9 +103,10 @@ export function AnnotatedText({
     if (!selection || !draftComment.trim()) return;
     setSaving(true);
     try {
-      await onAddComment(selection.start, selection.end, draftComment.trim());
+      await onAddComment(selection.start, selection.end, draftComment.trim(), draftFarge);
       setSelection(null);
       setDraftComment("");
+      setDraftFarge("gult");
       window.getSelection()?.removeAllRanges();
     } finally {
       setSaving(false);
@@ -104,7 +132,8 @@ export function AnnotatedText({
               key={i}
               onClick={() => setActiveCommentId(seg.comment!.id === activeCommentId ? null : seg.comment!.id)}
               className={cn(
-                "cursor-pointer rounded bg-primary/20 px-0.5 text-foreground",
+                "cursor-pointer rounded px-0.5 text-foreground",
+                MARK_CLASS_BY_FARGE[seg.comment.farge ?? "ingen"],
                 activeCommentId === seg.comment.id && "ring-2 ring-primary"
               )}
             >
@@ -132,6 +161,23 @@ export function AnnotatedText({
             placeholder="Skriv kommentaren..."
             className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
+          <div className="flex items-center gap-1.5">
+            {FARGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setDraftFarge(opt.value)}
+                title={opt.label}
+                aria-label={opt.label}
+                aria-pressed={draftFarge === opt.value}
+                className={cn(
+                  "h-5 w-5 rounded-full",
+                  DOT_CLASS_BY_FARGE[opt.value],
+                  draftFarge === opt.value && "ring-2 ring-offset-1 ring-primary"
+                )}
+              />
+            ))}
+          </div>
           <div className="flex gap-2">
             <Button type="button" size="sm" onClick={submitComment} loading={saving} disabled={!draftComment.trim()}>
               Legg til kommentar
@@ -171,17 +217,36 @@ export function AnnotatedText({
                   </div>
                   <p className="text-foreground/80">{c.kommentar}</p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Slett kommentaren"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteComment(c.id);
-                  }}
-                  className="shrink-0 text-foreground/30 hover:text-error"
-                >
-                  <Trash2 size={14} />
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    {FARGE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => onUpdateFarge(c.id, c.farge === opt.value ? null : opt.value)}
+                        title={opt.label}
+                        aria-label={opt.label}
+                        aria-pressed={c.farge === opt.value}
+                        className={cn(
+                          "h-4 w-4 rounded-full",
+                          DOT_CLASS_BY_FARGE[opt.value],
+                          c.farge === opt.value ? "ring-2 ring-offset-1 ring-primary" : "opacity-50"
+                        )}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Slett kommentaren"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteComment(c.id);
+                    }}
+                    className="text-foreground/30 hover:text-error"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
               </div>
             ))}
         </div>

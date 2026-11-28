@@ -32,6 +32,7 @@ function serialize(tekst: Awaited<ReturnType<typeof getOwnedElevTekst>>, maalCon
       endOffset: k.endOffset,
       kommentar: k.kommentar,
       kilde: k.kilde,
+      farge: k.farge,
       createdAt: k.createdAt.toISOString(),
     })),
     skala: tekst.mal.skala,

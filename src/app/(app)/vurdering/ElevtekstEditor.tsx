@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { cn } from "@/lib/cn";
 import { resolveKarakter } from "@/lib/vurdering/karakter";
-import type { ElevTekstKommentar, KriterieVurdering } from "@/lib/vurdering/types";
+import { resolveKarakterKvalifikator } from "@/lib/vurdering/karakterKvalifikator";
+import type { ElevTekstKommentar, KommentarFarge, KriterieVurdering } from "@/lib/vurdering/types";
 import type { MalSummary, ElevTekstDetail, ElevTekstSummary } from "./types";
 import { AnnotatedText } from "./AnnotatedText";
 
@@ -228,12 +229,17 @@ export function ElevtekstEditor() {
     }
   }
 
-  async function handleAddComment(startOffset: number, endOffset: number, kommentarTekst: string) {
+  async function handleAddComment(
+    startOffset: number,
+    endOffset: number,
+    kommentarTekst: string,
+    farge: KommentarFarge | null
+  ) {
     if (!selected) return;
     try {
       const data = await fetchJson<{ kommentar: ElevTekstKommentar }>(
         `/api/vurdering/elevtekster/${selected.id}/kommentarer`,
-        { method: "POST", body: JSON.stringify({ startOffset, endOffset, kommentar: kommentarTekst }) }
+        { method: "POST", body: JSON.stringify({ startOffset, endOffset, kommentar: kommentarTekst, farge }) }
       );
       setKommentarer((prev) => [...prev, data.kommentar]);
     } catch (e) {
@@ -250,6 +256,23 @@ export function ElevtekstEditor() {
     } catch (e) {
       setKommentarer(previous);
       setError(e instanceof Error ? e.message : "Klarte ikke å slette kommentaren");
+    }
+  }
+
+  async function handleUpdateFarge(kommentarId: string, farge: KommentarFarge | null) {
+    if (!selected) return;
+    const previous = kommentarer;
+    const target = kommentarer.find((k) => k.id === kommentarId);
+    if (!target) return;
+    setKommentarer((prev) => prev.map((k) => (k.id === kommentarId ? { ...k, farge } : k)));
+    try {
+      await fetchJson(`/api/vurdering/elevtekster/${selected.id}/kommentarer/${kommentarId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ kommentar: target.kommentar, farge }),
+      });
+    } catch (e) {
+      setKommentarer(previous);
+      setError(e instanceof Error ? e.message : "Klarte ikke å oppdatere fargen");
     }
   }
 
@@ -275,6 +298,10 @@ export function ElevtekstEditor() {
   const livePreviewKarakter = selected
     ? resolveKarakter(scoreDraft.trim() === "" ? null : Number(scoreDraft), selected.skala)
     : null;
+  const livePreviewKvalifikator =
+    selected && scoreDraft.trim() !== ""
+      ? resolveKarakterKvalifikator(Number(scoreDraft), selected.skala)
+      : null;
 
   if (loadingTekster) {
     return (
@@ -529,6 +556,7 @@ export function ElevtekstEditor() {
                     comments={kommentarer}
                     onAddComment={handleAddComment}
                     onDeleteComment={handleDeleteComment}
+                    onUpdateFarge={handleUpdateFarge}
                   />
 
                   <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
@@ -546,7 +574,14 @@ export function ElevtekstEditor() {
                         className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                       {livePreviewKarakter && (
-                        <span className="text-sm font-medium text-success">→ Karakter {livePreviewKarakter}</span>
+                        <span className="text-sm font-medium text-success">
+                          → Karakter {livePreviewKarakter}
+                          {livePreviewKvalifikator?.paaGrensenTil
+                            ? ` (på grensen til ${livePreviewKvalifikator.paaGrensenTil})`
+                            : livePreviewKvalifikator?.kvalifikator
+                              ? ` (${livePreviewKvalifikator.kvalifikator})`
+                              : ""}
+                        </span>
                       )}
                       {selected.skala.length === 0 && (
                         <span className="text-xs text-foreground/40">
@@ -568,7 +603,7 @@ export function ElevtekstEditor() {
 
                   <label className="flex flex-col gap-1.5 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-foreground">Neste skritt (ett konkret råd)</span>
+                      <span className="font-medium text-foreground">Dette bør du jobbe videre med (2-3 korte punkter)</span>
                       {maalContext && (
                         <span className="text-xs text-foreground/50">
                           {maalContext.distance <= 0
@@ -580,11 +615,11 @@ export function ElevtekstEditor() {
                     <textarea
                       value={feedForwardDraft}
                       onChange={(e) => setFeedForwardDraft(e.target.value)}
-                      rows={2}
+                      rows={3}
                       placeholder={
                         selected.erTentamen
-                          ? "Ett konkret råd til neste prøve/termin..."
-                          : "Ett konkret neste skritt eleven kan gjøre i teksten de skriver nå..."
+                          ? "2-3 konkrete råd til neste prøve/termin, ett per linje..."
+                          : "2-3 konkrete neste skritt eleven kan gjøre i teksten de skriver nå, ett per linje..."
                       }
                       className="rounded-button border border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
@@ -629,10 +664,10 @@ export function ElevtekstEditor() {
                     </Button>
                   </div>
                   <p className="text-xs text-foreground/50">
-                    KI-forslaget fyller ut poengsum, tilbakemelding og ett prioritert neste-skritt-råd
-                    under, og legger inn noen kommentarer direkte i teksten over - se gjennom og
-                    rediger/slett før du lagrer. Elevteksten sendes til Claude (Anthropic) sin API for å
-                    lage forslaget.
+                    KI-forslaget fyller ut poengsum, tilbakemelding og 2-3 prioriterte punkter under, og
+                    legger inn fargekodede kommentarer direkte i teksten over (rosa = språk, gult = faglig
+                    utviklingsområde, grønt = mestring) - se gjennom og rediger/slett før du lagrer.
+                    Elevteksten sendes til Claude (Anthropic) sin API for å lage forslaget.
                   </p>
                   {calibratedWithCount !== null && (
                     <p className="text-xs text-foreground/50">

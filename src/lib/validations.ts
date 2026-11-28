@@ -451,16 +451,20 @@ export const maalUpsertSchema = z.object({
   notat: z.string().trim().max(1000).optional().nullable(),
 });
 
+export const elevTekstKommentarFargeSchema = z.enum(["rosa", "gult", "gront"]);
+
 export const elevTekstKommentarCreateSchema = z
   .object({
     startOffset: z.number().int().min(0),
     endOffset: z.number().int().min(0),
     kommentar: z.string().trim().min(1, "Kommentaren kan ikke være tom").max(1000),
+    farge: elevTekstKommentarFargeSchema.optional().nullable(),
   })
   .refine((d) => d.endOffset > d.startOffset, { message: "Ugyldig tekstutvalg" });
 
 export const elevTekstKommentarUpdateSchema = z.object({
   kommentar: z.string().trim().min(1, "Kommentaren kan ikke være tom").max(1000),
+  farge: elevTekstKommentarFargeSchema.optional().nullable(),
 });
 
 export const kriterieVurderingEntrySchema = z.object({

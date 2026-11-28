@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getOwnedElevTekst } from "@/lib/vurdering/getOwnedElevTekst";
 import { askClaude, AIUnavailableError } from "@/lib/anthropic";
 import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
-import { enforceSingleFeedForward } from "@/lib/vurdering/feedForward";
+import { formatFeedForwardList } from "@/lib/vurdering/feedForward";
 import type { KriterieVurdering, SkalaEntry } from "@/lib/vurdering/types";
 
 const MAX_CALIBRATION_EXAMPLES = 3;
@@ -21,6 +21,11 @@ const MAX_INLINE_KOMMENTARER = 6;
  * metalingvistisk/spørrende for høyt presterende); Butler (1988)/Sadler om at
  * en karakter demper bruken av tilbakemelding, derfor skilles tentamen fra
  * løpende tekster i hvordan "neste skritt" rammes inn.
+ *
+ * Fargekoding (rosa/gult/grønt) og "2-3 fremovermeldinger i stedet for ÉN"
+ * er lagt til etter en kravspesifikasjon brukeren utarbeidet med ChatGPT,
+ * basert på egen erfaring med hva elevene har meldt tilbake at de har nytte
+ * av - dette overstyrer bevisst den tidligere ÉTT-råd-forenklingen.
  */
 const BASE_SYSTEM_PROMPT =
   "Du hjelper en lærer å vurdere en elevtekst opp mot en vurderingsmal med vektede kriterier. " +
@@ -49,24 +54,30 @@ const BASE_SYSTEM_PROMPT =
   "sammenheng) over lavere-ordens forhold (stavemåte, formatering) hvis begge er aktuelle. Unngå rene " +
   "lovords-setninger uten substans (f.eks. «Flott jobbet!» eller «Bra skrevet!» alene, uten noe konkret) - " +
   "all positiv omtale i feedBack skal si konkret HVA i teksten som er bra og HVORFOR det fungerer. " +
-  "Skriv til slutt «feedForward»: ÉN konkret, prioritert ting eleven bør gjøre for å bli bedre - en " +
-  "konkret skrivestrategi eller revisjonsgrep, ikke en generell formaning som «jobb med språket». Maks " +
-  "2-3 setninger. Gi KUN én prioritert ting, ikke en liste - velg det som vil gi størst forbedring, selv " +
-  "om flere ting kunne vært nevnt. " +
+  "Skriv til slutt «feedForward»: 2-3 konkrete, prioriterte ting eleven bør gjøre for å bli bedre - " +
+  "konkrete skrivestrategier eller revisjonsgrep, ikke generelle formaninger som «jobb med språket». " +
+  "Hvert punkt maks 1-2 setninger og handlingsrettet - ikke «jobb med analyse», men f.eks. «Når du " +
+  "identifiserer et språklig virkemiddel, bør du også forklare hvilken effekt det har på leseren, og " +
+  "hvordan det får frem temaet». Skriv hvert punkt på egen linje (uten tall eller kulepunkt-tegn foran), " +
+  "velg de 2-3 tingene som vil gi størst forbedring, selv om flere ting kunne vært nevnt. " +
   `I tillegg: foreslå inntil ${MAX_INLINE_KOMMENTARER} korte kommentarer knyttet til helt spesifikke ` +
   "steder i teksten (som kommentarer i Word) - f.eks. en setning med godt billedspråk, en gjentatt " +
-  "skrivefeil, eller en svak overgang. For kommentarer som gjelder kriterier med poengandel under 50, " +
-  "særlig språk-/rettskrivingsrelaterte: vær direkte og korrigerende - vis den riktige formuleringen. For " +
-  "kommentarer som gjelder kriterier med poengandel 50 eller høyere, særlig innholds-/strukturrelaterte: " +
-  "vær spørrende/veiledende - pek på hva som kan styrkes og still et spørsmål, ikke fasiten direkte. " +
-  "Uansett nivå: ikke la språk-/rettskrivingskommentarer dominere - ha alltid med minst én innholds- " +
-  "eller strukturkommentar hvis mulig. For hver kommentar: «utdrag» må være et EKSAKT, ORDRETT sitat - " +
+  "skrivefeil, eller en svak overgang. Hver kommentar skal ha en fargekategori «farge»: «rosa» for " +
+  "språklige forhold (rettskriving, grammatikk, tegnsetting, ordbøying, målform), «gult» for faglige " +
+  "utviklingsområder (manglende oppgaveforståelse, upresise fagbegrep, mangelfull refleksjon eller " +
+  "forklaring), eller «gront» for det eleven MESTRER (gode formuleringer, presise teksteksempler, god " +
+  "argumentasjon, selvstendig refleksjon) - grønne kommentarer er like viktige som rosa og gule, eleven " +
+  "skal forstå hva som fungerer godt, ikke bare hva som er feil. For rosa kommentarer: vær direkte og " +
+  "korrigerende - vis den riktige formuleringen. For gule kommentarer: vær spørrende/veiledende - pek på " +
+  "hva som kan styrkes og still et spørsmål, ikke fasiten direkte. For grønne kommentarer: si konkret " +
+  "HVA som er bra og HVORFOR det fungerer. Ikke la rosa kommentarer dominere - ha alltid med minst én " +
+  "gul eller grønn kommentar hvis mulig. For hver kommentar: «utdrag» må være et EKSAKT, ORDRETT sitat - " +
   "kopiert tegn for tegn med riktig tegnsetting og store/små bokstaver - rett fra elevteksten over, ikke " +
   "omskrevet eller forkortet med «...». Hold hvert utdrag kort (under 15 ord) og unikt nok til at det " +
   "bare finnes ett sted i teksten. Et utdrag som ikke finnes ordrett i teksten blir forkastet. " +
   "Svar KUN med gyldig JSON på nøyaktig denne formen, ingen forklaring og ingen markdown-blokk:\n" +
   '{"kriterier":[{"kriteriumId":"...","poengandel":0-100,"kommentar":"...","ekstraBraOppfylt":true|false|null}],' +
-  '"feedBack":"...","feedForward":"...","inlineKommentarer":[{"utdrag":"...","kommentar":"..."}]}\n' +
+  '"feedBack":"...","feedForward":"...","inlineKommentarer":[{"utdrag":"...","kommentar":"...","farge":"rosa"|"gult"|"gront"}]}\n' +
   "«kriterier» må ha nøyaktig én oppføring per kriterium du fikk oppgitt, med samme kriteriumId.";
 
 interface MaalLabels {
@@ -240,7 +251,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
 
   const tilbakemelding = typeof parsed.feedBack === "string" ? parsed.feedBack.trim() : "";
   const feedForward =
-    typeof parsed.feedForward === "string" ? enforceSingleFeedForward(parsed.feedForward) : "";
+    typeof parsed.feedForward === "string" ? formatFeedForwardList(parsed.feedForward) : "";
   const aiKriterier = Array.isArray(parsed.kriterier) ? parsed.kriterier : [];
   const aiById = new Map(
     aiKriterier
@@ -291,7 +302,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     start: k.startOffset,
     end: k.endOffset,
   }));
-  const resolvedInline: { startOffset: number; endOffset: number; kommentar: string }[] = [];
+  const VALID_FARGER = new Set(["rosa", "gult", "gront"]);
+  const resolvedInline: { startOffset: number; endOffset: number; kommentar: string; farge: string | null }[] = [];
 
   for (const entry of aiInline) {
     if (resolvedInline.length >= MAX_INLINE_KOMMENTARER) break;
@@ -299,6 +311,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     const utdrag = "utdrag" in entry && typeof entry.utdrag === "string" ? entry.utdrag : null;
     const kommentarTekst = "kommentar" in entry && typeof entry.kommentar === "string" ? entry.kommentar.trim() : "";
     if (!utdrag || !kommentarTekst) continue;
+    const fargeRaw = "farge" in entry && typeof entry.farge === "string" ? entry.farge : null;
+    const farge = fargeRaw && VALID_FARGER.has(fargeRaw) ? fargeRaw : null;
 
     const start = tekst.tekst.indexOf(utdrag);
     if (start === -1) continue;
@@ -307,7 +321,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     if (overlaps) continue;
 
     takenRanges.push({ start, end });
-    resolvedInline.push({ startOffset: start, endOffset: end, kommentar: kommentarTekst });
+    resolvedInline.push({ startOffset: start, endOffset: end, kommentar: kommentarTekst, farge });
   }
 
   const createdKommentarer =
@@ -315,7 +329,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
       ? await prisma.$transaction(
           resolvedInline.map((k) =>
             prisma.elevTekstKommentar.create({
-              data: { elevTekstId: tekst.id, startOffset: k.startOffset, endOffset: k.endOffset, kommentar: k.kommentar, kilde: "ki" },
+              data: {
+                elevTekstId: tekst.id,
+                startOffset: k.startOffset,
+                endOffset: k.endOffset,
+                kommentar: k.kommentar,
+                kilde: "ki",
+                farge: k.farge,
+              },
             })
           )
         )
@@ -334,6 +355,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
       endOffset: k.endOffset,
       kommentar: k.kommentar,
       kilde: k.kilde,
+      farge: k.farge,
       createdAt: k.createdAt.toISOString(),
     })),
   });

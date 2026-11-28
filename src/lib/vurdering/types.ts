@@ -13,6 +13,9 @@ export interface Kriterium {
 
 export type KommentarKilde = "laerer" | "ki";
 
+/** Fargekategori for visning: rosa=språk, gult=faglig utviklingsområde, gront=mestring. */
+export type KommentarFarge = "rosa" | "gult" | "gront";
+
 /** En kommentar knyttet til et konkret utsnitt av en elevtekst (som i Word). */
 export interface ElevTekstKommentar {
   id: string;
@@ -20,6 +23,7 @@ export interface ElevTekstKommentar {
   endOffset: number;
   kommentar: string;
   kilde: KommentarKilde;
+  farge: KommentarFarge | null;
   createdAt: string;
 }
 
