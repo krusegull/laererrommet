@@ -16,7 +16,12 @@ interface MalOversiktProps {
   skala: SkalaEntry[];
   entries: { dato: string; score: number; karakter: string | null }[];
   cohortAverage: number | null;
-  maal: { elevMaal: string | null; laererMaal: string | null; notat: string | null } | null;
+  maal: {
+    elevMaal: string | null;
+    laererMaal: string | null;
+    notat: string | null;
+    fokusInstruks: string | null;
+  } | null;
 }
 
 const TREND_LABEL = {
@@ -63,6 +68,7 @@ function MalCard({ oversikt, studentId }: { oversikt: MalOversiktProps; studentI
   const [elevMaal, setElevMaal] = useState(maal?.elevMaal ?? "");
   const [laererMaal, setLaererMaal] = useState(maal?.laererMaal ?? "");
   const [notat, setNotat] = useState(maal?.notat ?? "");
+  const [fokusInstruks, setFokusInstruks] = useState(maal?.fokusInstruks ?? "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -81,7 +87,14 @@ function MalCard({ oversikt, studentId }: { oversikt: MalOversiktProps; studentI
       const res = await fetch("/api/vurdering/maal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId, malId, elevMaal: elevMaal || null, laererMaal: laererMaal || null, notat: notat || null }),
+        body: JSON.stringify({
+          studentId,
+          malId,
+          elevMaal: elevMaal || null,
+          laererMaal: laererMaal || null,
+          notat: notat || null,
+          fokusInstruks: fokusInstruks || null,
+        }),
       });
       if (res.ok) setSaved(true);
     } finally {
@@ -186,6 +199,19 @@ function MalCard({ oversikt, studentId }: { oversikt: MalOversiktProps; studentI
               placeholder="F.eks. hvorfor dette målet er satt, eller om det bør justeres"
               className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
+          </label>
+          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+            <span className="font-medium text-foreground">Fokus for KI-tilbakemelding (valgfritt)</span>
+            <textarea
+              value={fokusInstruks}
+              onChange={(e) => setFokusInstruks(e.target.value)}
+              rows={2}
+              placeholder="F.eks. «Fokuser mer på grammatikk og rettskriving» eller «Legg vekt på innhold og refleksjon, mindre på språk»"
+              className="rounded-button border border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            <span className="text-xs text-foreground/40">
+              Brukes av KI-forslaget for denne eleven og denne malen - du vet best hva akkurat denne eleven trenger mer av.
+            </span>
           </label>
         </div>
         <div className="flex items-center gap-2">

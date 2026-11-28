@@ -449,6 +449,7 @@ export const maalUpsertSchema = z.object({
   elevMaal: z.string().trim().max(50).optional().nullable(),
   laererMaal: z.string().trim().max(50).optional().nullable(),
   notat: z.string().trim().max(1000).optional().nullable(),
+  fokusInstruks: z.string().trim().max(500).optional().nullable(),
 });
 
 export const elevTekstKommentarFargeSchema = z.enum(["rosa", "gult", "gront"]);

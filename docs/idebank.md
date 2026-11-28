@@ -985,3 +985,48 @@ de andre (som fortsatt kan være absolutte/manuelle), og nok datapunkter
 per elev til at "utvikling" er meningsfullt å regne ut.
 
 Ikke bygg før det bes om.
+
+## Elevutvikling over tid, synlig når en ny elevtekst vurderes (nevnt 2026-11-28)
+
+Brukeren ønsker å kunne hente opp tidligere tilbakemeldinger eleven har
+fått og sammenligne med tidligere innleverte tekster, og få vist - typisk
+når en NY tekst vurderes (i `ElevtekstEditor`, ikke bare på en separat
+side) - om eleven har **forbedret seg, ligget nøytralt, eller blitt
+dårligere** siden sist. Eksplisitt presisert: **skal ikke bygges ennå**,
+men det som trengs for å bygge det senere må faktisk lagres nå.
+
+Viktig avklaring: det meste av dette finnes faktisk ALLEREDE, bare ikke
+på stedet brukeren etterspør det. `src/lib/vurdering/trend.ts`
+(`computeTrend`) regner allerede ut "oppadgaende"/"nedadgaende"/"stabil"
+fra en liste poengsummer (sammenligner snitt i andre halvdel mot første
+halvdel, 8-poengs terskel), og `src/app/(app)/logg/[id]/VurderingsUtviklingClient.tsx`
+viser allerede denne trenden + en graf over alle elevtekster for en gitt
+elev+mal, hentet via `src/lib/vurdering/getStudentOversikt.ts`. Dette
+ligger i dag KUN på elevens egen Logg-side (`/logg/[id]`), ikke inne i
+selve vurderings-/rettearbeidet.
+
+Alt datagrunnlaget som trengs er allerede lagret og slettes aldri
+automatisk: `ElevTekst` har `score`, `karakter`, `tilbakemelding`,
+`feedForward`, `kriterieVurdering` og `dato` per innlevering, koblet til
+både `studentId` og `malId`. Den faktiske gjenstående jobben når dette
+skal bygges er trolig bare: kall `getStudentOversikt`/samme spørringsmønster
+fra `ElevtekstEditor` også (ikke bare fra Logg-siden), og vis
+`computeTrend`-resultatet + evt. forrige tekst sin tilbakemelding et sted
+i vurderingspanelet - ingen ny lagring skulle være nødvendig.
+
+Uavklart når dette bygges:
+- Per vurderingsmal (mest presist, samme rubrikk) eller på tvers av ulike
+  maler (mer generell skriveutvikling - `computeTrend` tar i dag bare en
+  ren poengsum-liste, så det er teknisk mulig, men pedagogisk usikkert om
+  det gir mening å sammenligne på tvers av helt ulike oppgavetyper).
+- Bør trenden ta hensyn til `erTentamen` (sluttvurdering) vs. løpende
+  tekster - er disse reelt sammenlignbare på samme skala?
+- Skal dette vises til eleven også (ingen egen elev-innlogging i appen i
+  dag), eller kun læreren?
+
+Henger sammen med "Ferdige tilbakemeldinger + elevnivå samlet" (over) og
+den generelle, fremtidige kalibrerings-/historikk-satsingen skissert i
+Fase B av "Fargekodet, pedagogisk Word-vurdering"-planen
+(branch `vurdering-fargekodet-vurdering`).
+
+Ikke bygg før det bes om.

@@ -83,6 +83,7 @@ const BASE_SYSTEM_PROMPT =
 interface MaalLabels {
   elevMaal: string | null;
   laererMaal: string | null;
+  fokusInstruks: string | null;
 }
 
 function buildSystemPrompt(erTentamen: boolean, maal: MaalLabels | null): string {
@@ -103,6 +104,15 @@ function buildSystemPrompt(erTentamen: boolean, maal: MaalLabels | null): string
         `${maal.laererMaal ?? "(ikke satt)"} som realistisk oppnåelig. Skriv feedForward slik at den ` +
         "konkret peker mot hva som må forbedres for å bevege seg mot dette målet - men oppgi IKKE selv et " +
         "eksakt poengtall eller avstand, det fylles inn av systemet etterpå."
+    );
+  }
+
+  if (maal?.fokusInstruks) {
+    parts.push(
+      `Læreren kjenner denne eleven og har gitt følgende instruks om hva akkurat DENNE eleven spesielt ` +
+        `trenger tilbakemelding på: «${maal.fokusInstruks}». Vektlegg dette ekstra - flere/grundigere ` +
+        "innskutte kommentarer og mer plass i feedBack/feedForward på nettopp dette - men ikke se helt bort " +
+        "fra de andre vurderingsområdene."
     );
   }
 
@@ -163,6 +173,10 @@ function buildUserMessage(
     );
   }
 
+  if (maal?.fokusInstruks) {
+    parts.push("", "Lærerens instruks for denne eleven: " + maal.fokusInstruks);
+  }
+
   if (calibrationExamples.length > 0) {
     parts.push(
       "",
@@ -214,7 +228,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     prisma.maal.findUnique({ where: { studentId_malId: { studentId: tekst.studentId, malId: tekst.malId } } }),
   ]);
   const calibrationExamples = pickSpreadExamples(gradedForMal, MAX_CALIBRATION_EXAMPLES);
-  const maal: MaalLabels | null = maalRow ? { elevMaal: maalRow.elevMaal, laererMaal: maalRow.laererMaal } : null;
+  const maal: MaalLabels | null = maalRow
+    ? { elevMaal: maalRow.elevMaal, laererMaal: maalRow.laererMaal, fokusInstruks: maalRow.fokusInstruks }
+    : null;
 
   let raw: string;
   try {

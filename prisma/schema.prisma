@@ -429,6 +429,11 @@ model Maal {
   /// Karakter-label læreren vurderer som realistisk oppnåelig.
   laererMaal String?
   notat      String?
+  /// Lærerens instruks til KI-en om hva DENNE eleven spesielt trenger
+  /// tilbakemelding på (f.eks. "mer på grammatikk", "mer på innhold enn
+  /// språk") - sendes med i ai-forslag-prompten for denne elev+mal-
+  /// kombinasjonen. Ikke en karaktermål-relatert notis (se `notat`).
+  fokusInstruks String?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 

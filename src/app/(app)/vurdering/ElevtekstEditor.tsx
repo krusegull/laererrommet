@@ -62,6 +62,8 @@ export function ElevtekstEditor() {
   const [feedbackDraft, setFeedbackDraft] = useState("");
   const [feedForwardDraft, setFeedForwardDraft] = useState("");
   const [maalContext, setMaalContext] = useState<ElevTekstDetail["maalContext"]>(null);
+  const [fokusInstruksDraft, setFokusInstruksDraft] = useState("");
+  const [savingFokusInstruks, setSavingFokusInstruks] = useState(false);
   const [kriterieVurderingDraft, setKriterieVurderingDraft] = useState<KriterieVurdering[] | null>(null);
   const [savingVurdering, setSavingVurdering] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -113,10 +115,35 @@ export function ElevtekstEditor() {
         setKriterieVurderingDraft(data.tekst.kriterieVurdering);
         setCalibratedWithCount(null);
         setKommentarer(data.tekst.kommentarer);
+        setFokusInstruksDraft("");
+        fetchJson<{ maal: { fokusInstruks: string | null } | null }>(
+          `/api/vurdering/maal?studentId=${data.tekst.studentId}&malId=${data.tekst.malId}`
+        )
+          .then((maalData) => setFokusInstruksDraft(maalData.maal?.fokusInstruks ?? ""))
+          .catch(() => {});
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoadingSelected(false));
   }, [selectedId]);
+
+  async function handleSaveFokusInstruks() {
+    if (!selected) return;
+    setSavingFokusInstruks(true);
+    try {
+      await fetchJson("/api/vurdering/maal", {
+        method: "POST",
+        body: JSON.stringify({
+          studentId: selected.studentId,
+          malId: selected.malId,
+          fokusInstruks: fokusInstruksDraft.trim() || null,
+        }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klarte ikke å lagre fokus-instruksen");
+    } finally {
+      setSavingFokusInstruks(false);
+    }
+  }
 
   async function handleCreate() {
     if (!formClassId || !formClassStudentId || !formMalId || !formTittel.trim() || !formTekst.trim()) return;
@@ -648,6 +675,27 @@ export function ElevtekstEditor() {
                       ))}
                     </div>
                   )}
+
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">
+                      Fokus for KI-tilbakemelding til denne eleven (valgfritt)
+                    </span>
+                    <div className="flex items-start gap-2">
+                      <textarea
+                        value={fokusInstruksDraft}
+                        onChange={(e) => setFokusInstruksDraft(e.target.value)}
+                        onBlur={handleSaveFokusInstruks}
+                        rows={1}
+                        placeholder="F.eks. «Mer på grammatikk» eller «Mer på innhold og refleksjon, mindre på språk»"
+                        className="flex-1 rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      />
+                      {savingFokusInstruks && <span className="pt-2 text-xs text-foreground/40">Lagrer…</span>}
+                    </div>
+                    <span className="text-xs text-foreground/40">
+                      Gjelder for denne eleven på denne malen - brukes automatisk neste gang du ber om et
+                      KI-forslag, også for andre tekster.
+                    </span>
+                  </label>
 
                   <div className="flex items-center gap-2">
                     <Button
