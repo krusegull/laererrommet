@@ -183,6 +183,7 @@ export const KRITERIER_FILE_ALLOWED_TYPES = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "text/plain",
 ] as const;
+export const KRITERIER_TEXT_MAX_LENGTH = 20000; // samme størrelsesorden som elevTekstCreateSchema sin tekst-grense
 
 export const lessonPlanSchema = z.object({
   title: z.string().trim().min(1, "Tittel er påkrevd").max(200),
