@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/cn";
 import { computeTrend } from "@/lib/vurdering/trend";
 import { resolveKarakter } from "@/lib/vurdering/karakter";
+import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
 import type { SkalaEntry } from "@/lib/vurdering/types";
 
 interface MalOversiktProps {
@@ -71,9 +72,7 @@ function MalCard({ oversikt, studentId }: { oversikt: MalOversiktProps; studentI
   const latestKarakter = latest ? resolveKarakter(latest.score, skala) : null;
   const classAvgKarakter = cohortAverage != null ? resolveKarakter(Math.round(cohortAverage), skala) : null;
 
-  const malTarget = laererMaal || elevMaal;
-  const targetEntry = malTarget ? skala.find((s) => s.label === malTarget) : null;
-  const distanceToGoal = targetEntry && latest ? targetEntry.minScore - latest.score : null;
+  const goalContext = computeGoalContext(latest?.score ?? null, skala, elevMaal || null, laererMaal || null);
 
   async function saveMaal() {
     setSaving(true);
@@ -121,11 +120,11 @@ function MalCard({ oversikt, studentId }: { oversikt: MalOversiktProps; studentI
           <span>{entries.length} vurdering{entries.length === 1 ? "" : "er"}</span>
         </div>
 
-        {distanceToGoal !== null && (
-          <p className={cn("text-sm font-medium", distanceToGoal <= 0 ? "text-success" : "text-foreground")}>
-            {distanceToGoal <= 0
-              ? `Eleven er allerede på eller over målet (karakter ${malTarget}).`
-              : `${distanceToGoal} poeng igjen til karakter ${malTarget}.`}
+        {goalContext && (
+          <p className={cn("text-sm font-medium", goalContext.distance <= 0 ? "text-success" : "text-foreground")}>
+            {goalContext.distance <= 0
+              ? `Eleven er allerede på eller over målet (karakter ${goalContext.label}).`
+              : `${goalContext.distance} poeng igjen til karakter ${goalContext.label}.`}
           </p>
         )}
 

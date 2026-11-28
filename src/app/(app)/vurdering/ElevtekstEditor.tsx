@@ -51,6 +51,7 @@ export function ElevtekstEditor() {
   const [formTittel, setFormTittel] = useState("");
   const [formTekst, setFormTekst] = useState("");
   const [formDato, setFormDato] = useState(todayIso());
+  const [formErTentamen, setFormErTentamen] = useState(false);
   const [creating, setCreating] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,6 +59,8 @@ export function ElevtekstEditor() {
   const [loadingSelected, setLoadingSelected] = useState(false);
   const [scoreDraft, setScoreDraft] = useState<string>("");
   const [feedbackDraft, setFeedbackDraft] = useState("");
+  const [feedForwardDraft, setFeedForwardDraft] = useState("");
+  const [maalContext, setMaalContext] = useState<ElevTekstDetail["maalContext"]>(null);
   const [kriterieVurderingDraft, setKriterieVurderingDraft] = useState<KriterieVurdering[] | null>(null);
   const [savingVurdering, setSavingVurdering] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -104,6 +107,8 @@ export function ElevtekstEditor() {
         setSelected(data.tekst);
         setScoreDraft(data.tekst.score != null ? String(data.tekst.score) : "");
         setFeedbackDraft(data.tekst.tilbakemelding ?? "");
+        setFeedForwardDraft(data.tekst.feedForward ?? "");
+        setMaalContext(data.tekst.maalContext);
         setKriterieVurderingDraft(data.tekst.kriterieVurdering);
         setCalibratedWithCount(null);
         setKommentarer(data.tekst.kommentarer);
@@ -125,6 +130,7 @@ export function ElevtekstEditor() {
           tittel: formTittel.trim(),
           tekst: formTekst,
           dato: formDato,
+          erTentamen: formErTentamen,
         }),
       });
       setTekster((prev) => [
@@ -149,6 +155,7 @@ export function ElevtekstEditor() {
       setFormTittel("");
       setFormTekst("");
       setFormDato(todayIso());
+      setFormErTentamen(false);
       setSelectedId(data.tekst.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Klarte ikke å lagre elevteksten");
@@ -174,10 +181,16 @@ export function ElevtekstEditor() {
       const score = scoreDraft.trim() === "" ? null : Number(scoreDraft);
       const data = await fetchJson<{ tekst: ElevTekstDetail }>(`/api/vurdering/elevtekster/${selected.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ score, tilbakemelding: feedbackDraft, kriterieVurdering: kriterieVurderingDraft }),
+        body: JSON.stringify({
+          score,
+          tilbakemelding: feedbackDraft,
+          feedForward: feedForwardDraft,
+          kriterieVurdering: kriterieVurderingDraft,
+        }),
       });
       setSelected(data.tekst);
       setKriterieVurderingDraft(data.tekst.kriterieVurdering);
+      setMaalContext(data.tekst.maalContext);
       setTekster((prev) =>
         prev.map((t) => (t.id === data.tekst.id ? { ...t, score: data.tekst.score, karakter: data.tekst.karakter } : t))
       );
@@ -195,12 +208,16 @@ export function ElevtekstEditor() {
       const data = await fetchJson<{
         score: number;
         tilbakemelding: string;
+        feedForward: string;
+        maalContext: ElevTekstDetail["maalContext"];
         kriterieVurdering: KriterieVurdering[];
         calibratedWithCount: number;
         kommentarer: ElevTekstKommentar[];
       }>(`/api/vurdering/elevtekster/${selected.id}/ai-forslag`, { method: "POST" });
       setScoreDraft(String(data.score));
       setFeedbackDraft(data.tilbakemelding);
+      setFeedForwardDraft(data.feedForward);
+      setMaalContext(data.maalContext);
       setKriterieVurderingDraft(data.kriterieVurdering);
       setCalibratedWithCount(data.calibratedWithCount);
       setKommentarer((prev) => [...prev, ...data.kommentarer]);
@@ -366,6 +383,18 @@ export function ElevtekstEditor() {
                   />
                 </div>
 
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={formErTentamen}
+                    onChange={(e) => setFormErTentamen(e.target.checked)}
+                    className="rounded border-line"
+                  />
+                  <span className="text-foreground">
+                    Dette er en tentamen/sluttvurdering (ikke en løpende tekst skrevet underveis)
+                  </span>
+                </label>
+
                 <label className="flex flex-col gap-1.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-foreground">Tekst</span>
@@ -506,7 +535,7 @@ export function ElevtekstEditor() {
                       )}
                     </div>
                     <label className="flex flex-col gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Samlet tilbakemelding</span>
+                      <span className="font-medium text-foreground">Tilbakemelding (hvordan gikk det)</span>
                       <textarea
                         value={feedbackDraft}
                         onChange={(e) => setFeedbackDraft(e.target.value)}
@@ -516,6 +545,30 @@ export function ElevtekstEditor() {
                       />
                     </label>
                   </div>
+
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-foreground">Neste skritt (ett konkret råd)</span>
+                      {maalContext && (
+                        <span className="text-xs text-foreground/50">
+                          {maalContext.distance <= 0
+                            ? `Allerede på/over karakter ${maalContext.label}`
+                            : `${maalContext.distance} p igjen til karakter ${maalContext.label}`}
+                        </span>
+                      )}
+                    </div>
+                    <textarea
+                      value={feedForwardDraft}
+                      onChange={(e) => setFeedForwardDraft(e.target.value)}
+                      rows={2}
+                      placeholder={
+                        selected.erTentamen
+                          ? "Ett konkret råd til neste prøve/termin..."
+                          : "Ett konkret neste skritt eleven kan gjøre i teksten de skriver nå..."
+                      }
+                      className="rounded-button border border-primary/40 bg-primary/5 px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
 
                   {kriterieVurderingDraft && kriterieVurderingDraft.length > 0 && (
                     <div className="flex flex-col gap-2 rounded-button border border-line p-3">
@@ -556,9 +609,10 @@ export function ElevtekstEditor() {
                     </Button>
                   </div>
                   <p className="text-xs text-foreground/50">
-                    KI-forslaget fyller ut poengsum og tilbakemelding under, og legger inn noen kommentarer
-                    direkte i teksten over - se gjennom og rediger/slett før du lagrer. Elevteksten sendes
-                    til Claude (Anthropic) sin API for å lage forslaget.
+                    KI-forslaget fyller ut poengsum, tilbakemelding og ett prioritert neste-skritt-råd
+                    under, og legger inn noen kommentarer direkte i teksten over - se gjennom og
+                    rediger/slett før du lagrer. Elevteksten sendes til Claude (Anthropic) sin API for å
+                    lage forslaget.
                   </p>
                   {calibratedWithCount !== null && (
                     <p className="text-xs text-foreground/50">

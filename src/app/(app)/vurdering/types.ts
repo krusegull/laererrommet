@@ -1,4 +1,5 @@
 import type { ElevTekstKommentar, Kriterium, KriterieVurdering, SkalaEntry } from "@/lib/vurdering/types";
+import type { GoalContext } from "@/lib/vurdering/distanceToGoal";
 
 export interface MalSummary {
   id: string;
@@ -32,6 +33,9 @@ export interface ElevTekstSummary {
 export interface ElevTekstDetail extends ElevTekstSummary {
   tekst: string;
   tilbakemelding: string | null;
+  feedForward: string | null;
+  erTentamen: boolean;
+  maalContext: GoalContext | null;
   kriterieVurdering: KriterieVurdering[] | null;
   kommentarer: ElevTekstKommentar[];
   skala: SkalaEntry[];

@@ -440,6 +440,7 @@ export const elevTekstCreateSchema = z.object({
   dato: z.string().optional(),
   score: z.number().int().min(0).max(100).optional().nullable(),
   tilbakemelding: z.string().trim().max(5000).optional(),
+  erTentamen: z.boolean().optional(),
 });
 
 export const maalUpsertSchema = z.object({
@@ -477,6 +478,8 @@ export const elevTekstUpdateSchema = z.object({
   dato: z.string().optional(),
   score: z.number().int().min(0).max(100).optional().nullable(),
   tilbakemelding: z.string().trim().max(5000).optional().nullable(),
+  feedForward: z.string().trim().max(600).optional().nullable(),
+  erTentamen: z.boolean().optional(),
   kriterieVurdering: z.array(kriterieVurderingEntrySchema).max(30).optional().nullable(),
 });
 

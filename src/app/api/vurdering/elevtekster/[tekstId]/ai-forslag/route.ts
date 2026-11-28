@@ -4,13 +4,25 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getOwnedElevTekst } from "@/lib/vurdering/getOwnedElevTekst";
 import { askClaude, AIUnavailableError } from "@/lib/anthropic";
-import type { KriterieVurdering } from "@/lib/vurdering/types";
+import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
+import { enforceSingleFeedForward } from "@/lib/vurdering/feedForward";
+import type { KriterieVurdering, SkalaEntry } from "@/lib/vurdering/types";
 
 const MAX_CALIBRATION_EXAMPLES = 3;
 const CALIBRATION_EXCERPT_LENGTH = 500;
 const MAX_INLINE_KOMMENTARER = 6;
 
-const SYSTEM_PROMPT =
+/**
+ * Forskningsforankret oppbygning (se docs/idebank.md-historikk / plan):
+ * Hattie & Timperley (2007) om feed back vs. feed forward og om å unngå ren
+ * ros; Peltzer et al. (2025/2026, Reading and Writing) om at rubrikk+eksempel
+ * hjelper svake skrivere mer enn mange innskutte kommentarer; forskning på
+ * rettefeedback etter nivå (direkte retting for lavt presterende kriterier,
+ * metalingvistisk/spørrende for høyt presterende); Butler (1988)/Sadler om at
+ * en karakter demper bruken av tilbakemelding, derfor skilles tentamen fra
+ * løpende tekster i hvordan "neste skritt" rammes inn.
+ */
+const BASE_SYSTEM_PROMPT =
   "Du hjelper en lærer å vurdere en elevtekst opp mot en vurderingsmal med vektede kriterier. " +
   "Du får elevteksten, kriteriene (id, navn, eventuell beskrivelse, vekting i prosent, og hva som " +
   "regnes som ekstra bra å få med), og eventuelt noen kalibreringseksempler - tekster denne læreren " +
@@ -24,19 +36,67 @@ const SYSTEM_PROMPT =
   "eksempler fra teksten der det passer, og om kriteriets «ekstra bra»-indikatorer er oppfylt (hvis " +
   "kriteriet har noen - sett ekstraBraOppfylt til null hvis det ikke har noen). Vær realistisk - ikke " +
   "overdrevent snill eller streng. " +
-  "Skriv også en samlet tilbakemelding som ELEVEN selv skal lese og forstå: trekk fram konkret hva som er " +
-  "bra, hva som bør forbedres, og gi konkrete, brukbare råd til neste tekst. Skriv i et språk eleven " +
-  "forstår - ikke bruk fagspråk fra kriteriene uten å forklare det. " +
+  "Vurder kriteriene kun på innhold og kvalitet - ikke la lengden på teksten i seg selv påvirke " +
+  "poengandelen. En kort, presis tekst skal kunne få full poengandel på et kriterium hvis den oppfyller " +
+  "det; en lang tekst med fyllord eller gjentakelser skal ikke få bonus for lengde. " +
+  "For kriterier der poengandelen er under 50: inkluder i kommentaren til DET kriteriet en kort, konkret " +
+  "illustrasjon av hvordan en sterkere formulering/struktur kunne sett ut (en generisk illustrasjon, ikke " +
+  "hentet fra denne elevens egen tekst) - ikke bare beskriv mangelen abstrakt. Prioriter dette fremfor å " +
+  "foreslå mange innskutte kommentarer på samme svakhet. " +
+  "Skriv deretter «feedBack»: en SAMMENFATTET tilbakemelding til eleven om hvordan teksten gikk, på et " +
+  "nivå eleven forstår - ikke gjenta kriterie-kommentarene ordrett eller én etter én, men trekk sammen det " +
+  "viktigste mønsteret på tvers av kriteriene. Prioriter høyere-ordens forhold (argumentasjon, struktur, " +
+  "sammenheng) over lavere-ordens forhold (stavemåte, formatering) hvis begge er aktuelle. Unngå rene " +
+  "lovords-setninger uten substans (f.eks. «Flott jobbet!» eller «Bra skrevet!» alene, uten noe konkret) - " +
+  "all positiv omtale i feedBack skal si konkret HVA i teksten som er bra og HVORFOR det fungerer. " +
+  "Skriv til slutt «feedForward»: ÉN konkret, prioritert ting eleven bør gjøre for å bli bedre - en " +
+  "konkret skrivestrategi eller revisjonsgrep, ikke en generell formaning som «jobb med språket». Maks " +
+  "2-3 setninger. Gi KUN én prioritert ting, ikke en liste - velg det som vil gi størst forbedring, selv " +
+  "om flere ting kunne vært nevnt. " +
   `I tillegg: foreslå inntil ${MAX_INLINE_KOMMENTARER} korte kommentarer knyttet til helt spesifikke ` +
   "steder i teksten (som kommentarer i Word) - f.eks. en setning med godt billedspråk, en gjentatt " +
-  "skrivefeil, eller en svak overgang. For hver: «utdrag» må være et EKSAKT, ORDRETT sitat - kopiert " +
-  "tegn for tegn med riktig tegnsetting og store/små bokstaver - rett fra elevteksten over, ikke " +
+  "skrivefeil, eller en svak overgang. For kommentarer som gjelder kriterier med poengandel under 50, " +
+  "særlig språk-/rettskrivingsrelaterte: vær direkte og korrigerende - vis den riktige formuleringen. For " +
+  "kommentarer som gjelder kriterier med poengandel 50 eller høyere, særlig innholds-/strukturrelaterte: " +
+  "vær spørrende/veiledende - pek på hva som kan styrkes og still et spørsmål, ikke fasiten direkte. " +
+  "Uansett nivå: ikke la språk-/rettskrivingskommentarer dominere - ha alltid med minst én innholds- " +
+  "eller strukturkommentar hvis mulig. For hver kommentar: «utdrag» må være et EKSAKT, ORDRETT sitat - " +
+  "kopiert tegn for tegn med riktig tegnsetting og store/små bokstaver - rett fra elevteksten over, ikke " +
   "omskrevet eller forkortet med «...». Hold hvert utdrag kort (under 15 ord) og unikt nok til at det " +
   "bare finnes ett sted i teksten. Et utdrag som ikke finnes ordrett i teksten blir forkastet. " +
   "Svar KUN med gyldig JSON på nøyaktig denne formen, ingen forklaring og ingen markdown-blokk:\n" +
   '{"kriterier":[{"kriteriumId":"...","poengandel":0-100,"kommentar":"...","ekstraBraOppfylt":true|false|null}],' +
-  '"tilbakemelding":"...","inlineKommentarer":[{"utdrag":"...","kommentar":"..."}]}\n' +
+  '"feedBack":"...","feedForward":"...","inlineKommentarer":[{"utdrag":"...","kommentar":"..."}]}\n' +
   "«kriterier» må ha nøyaktig én oppføring per kriterium du fikk oppgitt, med samme kriteriumId.";
+
+interface MaalLabels {
+  elevMaal: string | null;
+  laererMaal: string | null;
+}
+
+function buildSystemPrompt(erTentamen: boolean, maal: MaalLabels | null): string {
+  const parts = [BASE_SYSTEM_PROMPT];
+
+  parts.push(
+    erTentamen
+      ? "Dette er en tentamen/sluttvurdering. Formuler feedForward slik at det peker mot neste " +
+          "prøve/termin, ikke «neste tekst du skriver» - det finnes ingen umiddelbar revisjon av denne " +
+          "teksten."
+      : "Dette er en løpende tekst skrevet underveis. Formuler feedForward slik at eleven kan bruke " +
+          "rådet i teksten de skriver nå/snart."
+  );
+
+  if (maal && (maal.elevMaal || maal.laererMaal)) {
+    parts.push(
+      `Eleven har satt et mål om karakter ${maal.elevMaal ?? "(ikke satt)"}, og læreren vurderer karakter ` +
+        `${maal.laererMaal ?? "(ikke satt)"} som realistisk oppnåelig. Skriv feedForward slik at den ` +
+        "konkret peker mot hva som må forbedres for å bevege seg mot dette målet - men oppgi IKKE selv et " +
+        "eksakt poengtall eller avstand, det fylles inn av systemet etterpå."
+    );
+  }
+
+  return parts.join(" ");
+}
 
 interface CalibrationExample {
   tekst: string;
@@ -63,9 +123,13 @@ function pickSpreadExamples<T>(sorted: T[], max: number): T[] {
 function buildUserMessage(
   tekst: string,
   kriterier: { id: string; name: string; description: string | null; weight: number; ekstraBra: string | null }[],
-  calibrationExamples: CalibrationExample[]
+  calibrationExamples: CalibrationExample[],
+  erTentamen: boolean,
+  maal: MaalLabels | null
 ) {
   const parts = [
+    erTentamen ? "Dette er en tentamen/sluttvurdering." : "Dette er en løpende tekst skrevet underveis.",
+    "",
     "Elevtekst:",
     tekst,
     "",
@@ -79,6 +143,14 @@ function buildUserMessage(
       )
       .join("\n") || "Ingen kriterier satt.",
   ];
+
+  if (maal && (maal.elevMaal || maal.laererMaal)) {
+    parts.push(
+      "",
+      "Elevens mål: karakter " + (maal.elevMaal ?? "(ikke satt)"),
+      "Lærerens realistiske mål: karakter " + (maal.laererMaal ?? "(ikke satt)")
+    );
+  }
 
   if (calibrationExamples.length > 0) {
     parts.push(
@@ -122,18 +194,27 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     );
   }
 
-  const gradedForMal = await prisma.elevTekst.findMany({
-    where: { malId: tekst.malId, userId: session.user.id, id: { not: tekst.id }, score: { not: null } },
-    select: { tekst: true, score: true, karakter: true, tilbakemelding: true },
-    orderBy: { score: "asc" },
-  });
+  const [gradedForMal, maalRow] = await Promise.all([
+    prisma.elevTekst.findMany({
+      where: { malId: tekst.malId, userId: session.user.id, id: { not: tekst.id }, score: { not: null } },
+      select: { tekst: true, score: true, karakter: true, tilbakemelding: true },
+      orderBy: { score: "asc" },
+    }),
+    prisma.maal.findUnique({ where: { studentId_malId: { studentId: tekst.studentId, malId: tekst.malId } } }),
+  ]);
   const calibrationExamples = pickSpreadExamples(gradedForMal, MAX_CALIBRATION_EXAMPLES);
+  const maal: MaalLabels | null = maalRow ? { elevMaal: maalRow.elevMaal, laererMaal: maalRow.laererMaal } : null;
 
   let raw: string;
   try {
     raw = await askClaude({
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: buildUserMessage(tekst.tekst, tekst.mal.kriterier, calibrationExamples) }],
+      system: buildSystemPrompt(tekst.erTentamen, maal),
+      messages: [
+        {
+          role: "user",
+          content: buildUserMessage(tekst.tekst, tekst.mal.kriterier, calibrationExamples, tekst.erTentamen, maal),
+        },
+      ],
       maxTokens: 3072,
       temperature: 0.2,
     });
@@ -150,14 +231,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     return NextResponse.json({ error: "Klarte ikke å tolke KI-forslaget. Prøv igjen." }, { status: 502 });
   }
 
-  let parsed: { kriterier?: unknown; tilbakemelding?: unknown; inlineKommentarer?: unknown };
+  let parsed: { kriterier?: unknown; feedBack?: unknown; feedForward?: unknown; inlineKommentarer?: unknown };
   try {
     parsed = JSON.parse(match[0]);
   } catch {
     return NextResponse.json({ error: "Klarte ikke å tolke KI-forslaget. Prøv igjen." }, { status: 502 });
   }
 
-  const tilbakemelding = typeof parsed.tilbakemelding === "string" ? parsed.tilbakemelding.trim() : "";
+  const tilbakemelding = typeof parsed.feedBack === "string" ? parsed.feedBack.trim() : "";
+  const feedForward =
+    typeof parsed.feedForward === "string" ? enforceSingleFeedForward(parsed.feedForward) : "";
   const aiKriterier = Array.isArray(parsed.kriterier) ? parsed.kriterier : [];
   const aiById = new Map(
     aiKriterier
@@ -186,12 +269,18 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     };
   });
 
-  if (!tilbakemelding || kriterieVurdering.every((k) => !k.kommentar)) {
+  if (!tilbakemelding || !feedForward || kriterieVurdering.every((k) => !k.kommentar)) {
     return NextResponse.json({ error: "Klarte ikke å tolke KI-forslaget. Prøv igjen." }, { status: 502 });
   }
 
   const weightedScore = kriterieVurdering.reduce((sum, k) => sum + (k.weight / 100) * k.poengandel, 0);
   const score = Math.max(0, Math.min(100, Math.round(weightedScore)));
+  const maalContext = computeGoalContext(
+    score,
+    tekst.mal.skala as unknown as SkalaEntry[],
+    maal?.elevMaal ?? null,
+    maal?.laererMaal ?? null
+  );
 
   // Løser inline-kommentarene opp mot faktiske tegnposisjoner selv - stoler
   // ikke på at KI-en oppgir presise offset-tall (det gjør de upålitelig).
@@ -235,6 +324,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
   return NextResponse.json({
     score,
     tilbakemelding,
+    feedForward,
+    maalContext,
     kriterieVurdering,
     calibratedWithCount: calibrationExamples.length,
     kommentarer: createdKommentarer.map((k) => ({

@@ -463,7 +463,18 @@ model ElevTekst {
   /// vurdering. Gir et transparent regnestykke for hvordan sluttpoengsummen
   /// ble satt sammen.
   kriterieVurdering Json?
+  /// Den helhetlige feed-back-syntesen (hvordan gikk det, oppgavenivå,
+  /// knyttet til rubrikken) - IKKE stedet for handlingsråd, se feedForward.
   tilbakemelding String?
+  /// Ett konkret, prioritert neste-skritt-råd (feed forward, Hattie &
+  /// Timperley) - adskilt fra tilbakemelding slik at eleven ser ÉN handling å
+  /// gjøre neste gang, ikke en liste. Null ved manuell vurdering uten utfylt
+  /// felt.
+  feedForward String?
+  /// Om teksten er en tentamen/sluttvurdering (karakteren teller, ingen
+  /// umiddelbar revisjon) eller en løpende tekst skrevet underveis. Styrer
+  /// hvordan "neste skritt" rammes inn. Default false (underveis).
+  erTentamen Boolean @default(false)
   dato           DateTime       @default(now())
   kommentarer    ElevTekstKommentar[]
   createdAt      DateTime       @default(now())
