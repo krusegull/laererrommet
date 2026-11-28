@@ -714,7 +714,8 @@ export function ElevtekstEditor() {
                   <p className="text-xs text-foreground/50">
                     KI-forslaget fyller ut poengsum, tilbakemelding og 2-3 prioriterte punkter under, og
                     legger inn fargekodede kommentarer direkte i teksten over (rosa = språk, gult = faglig
-                    utviklingsområde, grønt = mestring) - se gjennom og rediger/slett før du lagrer.
+                    utviklingsområde, grønt = mestring) - antallet kommentarer tilpasses poengsummen (færre,
+                    mer konsentrerte ved lav poengsum). Se gjennom og rediger/slett før du lagrer.
                     Elevteksten sendes til Claude (Anthropic) sin API for å lage forslaget.
                   </p>
                   {calibratedWithCount !== null && (

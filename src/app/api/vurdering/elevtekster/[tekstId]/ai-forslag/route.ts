@@ -10,7 +10,25 @@ import type { KriterieVurdering, SkalaEntry } from "@/lib/vurdering/types";
 
 const MAX_CALIBRATION_EXAMPLES = 3;
 const CALIBRATION_EXCERPT_LENGTH = 500;
-const MAX_INLINE_KOMMENTARER = 6;
+/** Øvre tak vi ber KI-en om, uansett nivå - selve antallet som faktisk
+ * beholdes skaleres ned etter beregnet poengsum, se `resolveInlineCommentCap`. */
+const MAX_INLINE_KOMMENTARER_REQUESTED = 10;
+
+/**
+ * Hvor mange innskutte kommentarer som faktisk beholdes, skalert etter
+ * beregnet poengsum - en forsiktig heuristikk, ikke en validert terskel
+ * (ingen studie tester "antall tilbakemeldingspunkter skalert med nivå"
+ * direkte). Begrunnelse: expertise reversal effect (Kalyuga et al. 2003,
+ * DOI 10.1007/s10648-007-9054-3) - mer samtidig informasjon kan øke
+ * kognitiv belastning når eleven ikke trenger strukturen, så svakere
+ * tekster får færre, mer konsentrerte kommentarer; sterkere tekster kan
+ * nyttiggjøre seg flere.
+ */
+function resolveInlineCommentCap(score: number): number {
+  if (score < 40) return 5;
+  if (score < 75) return 7;
+  return MAX_INLINE_KOMMENTARER_REQUESTED;
+}
 
 /**
  * Forskningsforankret oppbygning (se docs/idebank.md-historikk / plan):
@@ -65,9 +83,14 @@ const BASE_SYSTEM_PROMPT =
   "identifiserer et språklig virkemiddel, bør du også forklare hvilken effekt det har på leseren, og " +
   "hvordan det får frem temaet». Skriv hvert punkt på egen linje (uten tall eller kulepunkt-tegn foran), " +
   "velg de 2-3 tingene som vil gi størst forbedring, selv om flere ting kunne vært nevnt. " +
-  `I tillegg: foreslå inntil ${MAX_INLINE_KOMMENTARER} korte kommentarer knyttet til helt spesifikke ` +
-  "steder i teksten (som kommentarer i Word) - f.eks. en setning med godt billedspråk, en gjentatt " +
-  "skrivefeil, eller en svak overgang. Hver kommentar skal ha en fargekategori «farge»: «rosa» for " +
+  `I tillegg: foreslå inntil ${MAX_INLINE_KOMMENTARER_REQUESTED} korte kommentarer knyttet til helt ` +
+  "spesifikke steder i teksten (som kommentarer i Word) - f.eks. en setning med godt billedspråk, en " +
+  "gjentatt skrivefeil, eller en svak overgang. List kommentarene i PRIORITERT REKKEFØLGE, viktigst " +
+  "først - systemet beholder kanskje ikke alle, og skal da beholde de viktigste. Hvis teksten har lav " +
+  "poengandel på flere kriterier: konsentrer kommentarene dine om de 1-2 mest gjennomgående " +
+  "problemtypene i stedet for å spre dem tynt utover mange ulike feiltyper - det hjelper en elev som " +
+  "strever mer å få tydelig beskjed om ÉN ting igjen og igjen enn mange ulike ting samtidig. Hver " +
+  "kommentar skal ha en fargekategori «farge»: «rosa» for " +
   "språklige forhold (rettskriving, grammatikk, tegnsetting, ordbøying, målform), «gult» for faglige " +
   "utviklingsområder (manglende oppgaveforståelse, upresise fagbegrep, mangelfull refleksjon eller " +
   "forklaring), eller «gront» for det eleven MESTRER (gode formuleringer, presise teksteksempler, god " +
@@ -327,7 +350,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
   const resolvedInline: { startOffset: number; endOffset: number; kommentar: string; farge: string | null }[] = [];
 
   for (const entry of aiInline) {
-    if (resolvedInline.length >= MAX_INLINE_KOMMENTARER) break;
+    if (resolvedInline.length >= MAX_INLINE_KOMMENTARER_REQUESTED) break;
     if (typeof entry !== "object" || entry === null) continue;
     const utdrag = "utdrag" in entry && typeof entry.utdrag === "string" ? entry.utdrag : null;
     const kommentarTekst = "kommentar" in entry && typeof entry.kommentar === "string" ? entry.kommentar.trim() : "";
@@ -345,10 +368,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
     resolvedInline.push({ startOffset: start, endOffset: end, kommentar: kommentarTekst, farge });
   }
 
+  // KI-en er bedt om å liste kommentarene i prioritert rekkefølge (viktigst
+  // først), så en enkel slice beholder de høyest prioriterte når taket for
+  // denne poengsummen er lavere enn antallet foreslåtte kommentarer.
+  const finalInline = resolvedInline.slice(0, resolveInlineCommentCap(score));
+
   const createdKommentarer =
-    resolvedInline.length > 0
+    finalInline.length > 0
       ? await prisma.$transaction(
-          resolvedInline.map((k) =>
+          finalInline.map((k) =>
             prisma.elevTekstKommentar.create({
               data: {
                 elevTekstId: tekst.id,
