@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { Download, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -492,14 +492,34 @@ export function ElevtekstEditor() {
                         {new Date(selected.dato).toLocaleDateString("nb-NO")}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      aria-label={"Slett " + selected.tittel}
-                      onClick={() => handleDelete(selected.id)}
-                      className="text-foreground/30 hover:text-error"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {selected.karakter ? (
+                        <a
+                          href={`/api/vurdering/elevtekster/${selected.id}/eksport`}
+                          download
+                          aria-label={"Eksporter " + selected.tittel + " til Word"}
+                          className="text-foreground/30 hover:text-primary"
+                        >
+                          <Download size={16} />
+                        </a>
+                      ) : (
+                        <span
+                          title="Sett en karakter før du eksporterer"
+                          aria-label="Eksport krever karakter"
+                          className="text-foreground/15"
+                        >
+                          <Download size={16} />
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={"Slett " + selected.tittel}
+                        onClick={() => handleDelete(selected.id)}
+                        className="text-foreground/30 hover:text-error"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 }
               >
