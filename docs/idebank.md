@@ -1030,3 +1030,50 @@ Fase B av "Fargekodet, pedagogisk Word-vurdering"-planen
 (branch `vurdering-fargekodet-vurdering`).
 
 Ikke bygg før det bes om.
+
+## Forskningsforankrede forslag til videre bygging i Vurdering (research 2026-11-28)
+
+Etter spørsmål fra brukeren ("Bruk forskning, kom med forslag") ble fem
+temaer undersøkt spesifikt for hull i det allerede bygde
+vurderingsverktøyet. Fargekodet-bias-fikset (ikke straffe tekster som
+fremstår som andrespråk - Monash 2025-studie om AES-skåringsfeil som øker
+for tekster KI-en oppfatter som ikke-morsmål) er allerede implementert
+direkte i `ai-forslag/route.ts`. De resterende, IKKE bygget ennå:
+
+1. **"Lukke løkka" - vise om forrige fremovermelding ble fulgt opp**
+   (høyest verdi, lav-middels kostnad). Carless & Boud (2018),
+   *Assessment & Evaluation in Higher Education* 43(8):1315-1325,
+   DOI [10.1080/02602938.2018.1463354](https://doi.org/10.1080/02602938.2018.1463354):
+   god tilbakemelding er ikke nok - eleven må forstå og HANDLE på den, og
+   å vise eksplisitt om forrige råd ble fulgt er det som faktisk er knyttet
+   til fremgang, ikke tilbakemeldingens kvalitet alene. Konkret: når en ny
+   `ElevTekst` vurderes for en elev+mal der det finnes en tidligere vurdert
+   tekst, hent forrige teksts `feedForward` og la KI-en (eller en enkel
+   visning) markere om det ser ut som eleven har fulgt opp - gjenbruker
+   `getStudentOversikt`/samme spørringsmønster som allerede finnes for
+   utviklingsgrafen.
+2. **Vise vurderingskriterier til eleven FØR de skriver** (middels verdi,
+   lav kostnad). Hatties tredje spørsmål ("Where am I going?") - tydelige
+   suksesskriterier før oppgaven, ikke bare tilbakemelding etterpå.
+   Direkte kausal evidens for akkurat "del ut kriteriene før skriving →
+   bedre resultat" er tynnere enn for feed-back/feed-forward-forskningen,
+   men det konseptuelle argumentet er solid og kostnaden lav: en enkel
+   "del ut kriteriene"-eksport (gjenbruker Word-eksport-mønsteret) før
+   oppgaven gis, ikke et nytt system.
+3. **Flagge usikre/ekstreme KI-poengandeler for ekstra gjennomgang** (lav
+   kostnad, svakere/indirekte evidensgrunnlag - ingen studie fant direkte
+   på "automation bias" i KI-essayvurdering spesifikt, kun beslektet
+   evidens om at LLM-er kan overrose/hallusinere). Utvider den allerede
+   eksisterende filosofien i `ai-forslag/route.ts` (server stoler aldri på
+   KI-ens egen matte) til også å flagge når en poengandel er 0/100 eller
+   sterkt avvikende fra kalibreringseksemplene, som en hint til læreren om
+   å se ekstra nøye etter - IKKE en tvungen gjennomgangskø (for tynt
+   evidensgrunnlag til å rettferdiggjøre det).
+4. **Elev-egenvurdering før lærer/KI-vurdering** ("vurdering SOM læring",
+   allerede en uavklart idé i den opprinnelige Vurdering-notatet øverst i
+   denne fila) - blandet, svakt evidensgrunnlag (noen få små studier,
+   ingen klar konsensus, og motstridende funn om selvvurdering vs.
+   medelevvurdering). Krever dessuten en elev-vendt flate appen ikke har
+   i dag (ingen elev-innlogging). **Lavest prioritet - ikke bygg.**
+
+Ikke bygg noen av disse før det bes om.
