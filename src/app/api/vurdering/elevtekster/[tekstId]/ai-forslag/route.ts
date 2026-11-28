@@ -44,6 +44,11 @@ const BASE_SYSTEM_PROMPT =
   "Vurder kriteriene kun på innhold og kvalitet - ikke la lengden på teksten i seg selv påvirke " +
   "poengandelen. En kort, presis tekst skal kunne få full poengandel på et kriterium hvis den oppfyller " +
   "det; en lang tekst med fyllord eller gjentakelser skal ikke få bonus for lengde. " +
+  "Vurder ALDRI strengere fordi teksten gir inntrykk av å være skrevet på et andrespråk, et sidemål, eller " +
+  "av en elev med et annet morsmål enn norsk - forskning viser at KI-vurdering kan score slike tekster " +
+  "systematisk lavere enn det selve kvaliteten tilsier, nettopp når teksten oppfattes som «ikke-morsmåls»-" +
+  "preget. Vurder utelukkende opp mot kriteriene og vurderingsmalens faktiske krav, uavhengig av hvilket " +
+  "inntrykk teksten gir av skriverens språklige bakgrunn. " +
   "For kriterier der poengandelen er under 50: inkluder i kommentaren til DET kriteriet en kort, konkret " +
   "illustrasjon av hvordan en sterkere formulering/struktur kunne sett ut (en generisk illustrasjon, ikke " +
   "hentet fra denne elevens egen tekst) - ikke bare beskriv mangelen abstrakt. Prioriter dette fremfor å " +
