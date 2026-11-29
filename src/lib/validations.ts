@@ -427,10 +427,10 @@ export const skalaUpdateSchema = z.object({
 export const kriteriumSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Navn på kriteriet er påkrevd").max(100),
-  description: z.string().trim().max(500).optional(),
+  description: z.string().trim().max(500).nullable().optional().transform((v) => v ?? undefined),
   weight: z.number().int().min(0).max(100),
-  ekstraBra: z.string().trim().max(500).optional(),
-  kompetansemaal: z.string().trim().max(500).optional(),
+  ekstraBra: z.string().trim().max(500).nullable().optional().transform((v) => v ?? undefined),
+  kompetansemaal: z.string().trim().max(500).nullable().optional().transform((v) => v ?? undefined),
 });
 
 export const kriterierUpdateSchema = z.object({
