@@ -23,7 +23,7 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 function newKriterium(): Kriterium {
-  return { id: crypto.randomUUID(), name: "", description: "", weight: 0, ekstraBra: "" };
+  return { id: crypto.randomUUID(), name: "", description: "", weight: 0, ekstraBra: "", kompetansemaal: "" };
 }
 
 function MalerEditor() {
@@ -348,6 +348,11 @@ function MalerEditor() {
                     onChange={(e) => updateKriterium(k.id, { ekstraBra: e.target.value })}
                     rows={2}
                     className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                  <Input
+                    placeholder="Kompetansemål kriteriet måler, LK20 (valgfritt), f.eks. «NOR01-03: ... reflektere over hvordan språk...»"
+                    value={k.kompetansemaal ?? ""}
+                    onChange={(e) => updateKriterium(k.id, { kompetansemaal: e.target.value })}
                   />
                 </div>
               ))}

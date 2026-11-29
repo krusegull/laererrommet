@@ -47,8 +47,9 @@ function resolveInlineCommentCap(score: number): number {
  */
 const BASE_SYSTEM_PROMPT =
   "Du hjelper en lærer å vurdere en elevtekst opp mot en vurderingsmal med vektede kriterier. " +
-  "Du får elevteksten, kriteriene (id, navn, eventuell beskrivelse, vekting i prosent, og hva som " +
-  "regnes som ekstra bra å få med), og eventuelt noen kalibreringseksempler - tekster denne læreren " +
+  "Du får elevteksten, kriteriene (id, navn, eventuell beskrivelse, vekting i prosent, hva som " +
+  "regnes som ekstra bra å få med, og eventuelt hvilket kompetansemål kriteriet er forankret i), og " +
+  "eventuelt noen kalibreringseksempler - tekster denne læreren " +
   "allerede har vurdert ferdig for samme mal, med lærerens faktiske poengsum og tilbakemelding. Bruk " +
   "kalibreringseksemplene til å treffe denne lærerens standard (hvor streng/snill, hva slags " +
   "tilbakemelding læreren gir) - men vurder likevel den NYE teksten på sine egne meritter, ikke bare " +
@@ -57,8 +58,9 @@ const BASE_SYSTEM_PROMPT =
   "kriterium: gi en poengandel fra 0 til 100 for hvor godt AKKURAT DET kriteriet er oppfylt (ikke vektet - " +
   "det regner systemet ut selv etterpå), en kort kommentar som begrunner poengandelen med konkrete " +
   "eksempler fra teksten der det passer, og om kriteriets «ekstra bra»-indikatorer er oppfylt (hvis " +
-  "kriteriet har noen - sett ekstraBraOppfylt til null hvis det ikke har noen). Vær realistisk - ikke " +
-  "overdrevent snill eller streng. " +
+  "kriteriet har noen - sett ekstraBraOppfylt til null hvis det ikke har noen). Hvis kriteriet har et " +
+  "oppgitt kompetansemål, skal kommentaren vurdere opp mot nettopp DET kompetansemålet - ikke en generell " +
+  "oppfatning av kriterienavnet alene. Vær realistisk - ikke overdrevent snill eller streng. " +
   "Vurder kriteriene kun på innhold og kvalitet - ikke la lengden på teksten i seg selv påvirke " +
   "poengandelen. En kort, presis tekst skal kunne få full poengandel på et kriterium hvis den oppfyller " +
   "det; en lang tekst med fyllord eller gjentakelser skal ikke få bonus for lengde. " +
@@ -171,7 +173,14 @@ function pickSpreadExamples<T>(sorted: T[], max: number): T[] {
 
 function buildUserMessage(
   tekst: string,
-  kriterier: { id: string; name: string; description: string | null; weight: number; ekstraBra: string | null }[],
+  kriterier: {
+    id: string;
+    name: string;
+    description: string | null;
+    weight: number;
+    ekstraBra: string | null;
+    kompetansemaal: string | null;
+  }[],
   calibrationExamples: CalibrationExample[],
   erTentamen: boolean,
   maal: MaalLabels | null
@@ -182,13 +191,14 @@ function buildUserMessage(
     "Elevtekst:",
     tekst,
     "",
-    "Kriterier (id, navn, vekting %, eventuell beskrivelse, hva som er ekstra bra):",
+    "Kriterier (id, navn, vekting %, eventuell beskrivelse, hva som er ekstra bra, eventuelt kompetansemål):",
     kriterier
       .map(
         (k) =>
           `- ${k.id} | ${k.name} (${k.weight}%)` +
           (k.description ? `: ${k.description}` : "") +
-          (k.ekstraBra ? ` | Ekstra bra: ${k.ekstraBra}` : "")
+          (k.ekstraBra ? ` | Ekstra bra: ${k.ekstraBra}` : "") +
+          (k.kompetansemaal ? ` | Kompetansemål: ${k.kompetansemaal}` : "")
       )
       .join("\n") || "Ingen kriterier satt.",
   ];

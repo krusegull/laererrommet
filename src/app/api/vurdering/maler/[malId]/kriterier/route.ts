@@ -36,7 +36,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ malI
       k.id && existingIds.has(k.id)
         ? prisma.vurderingsKriterium.update({
             where: { id: k.id },
-            data: { name: k.name, description: k.description, weight: k.weight, ekstraBra: k.ekstraBra, order: index },
+            data: {
+              name: k.name,
+              description: k.description,
+              weight: k.weight,
+              ekstraBra: k.ekstraBra,
+              kompetansemaal: k.kompetansemaal,
+              order: index,
+            },
           })
         : prisma.vurderingsKriterium.create({
             data: {
@@ -45,6 +52,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ malI
               description: k.description,
               weight: k.weight,
               ekstraBra: k.ekstraBra,
+              kompetansemaal: k.kompetansemaal,
               order: index,
             },
           })
@@ -60,6 +68,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ malI
       description: k.description,
       weight: k.weight,
       ekstraBra: k.ekstraBra,
+      kompetansemaal: k.kompetansemaal,
     })),
   });
 }

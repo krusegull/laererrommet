@@ -427,6 +427,7 @@ export const kriteriumSchema = z.object({
   description: z.string().trim().max(500).optional(),
   weight: z.number().int().min(0).max(100),
   ekstraBra: z.string().trim().max(500).optional(),
+  kompetansemaal: z.string().trim().max(500).optional(),
 });
 
 export const kriterierUpdateSchema = z.object({
