@@ -1077,3 +1077,54 @@ direkte i `ai-forslag/route.ts`. De resterende, IKKE bygget ennå:
    i dag (ingen elev-innlogging). **Lavest prioritet - ikke bygg.**
 
 Ikke bygg noen av disse før det bes om.
+
+## Skille spillsiden (Kruttønna m.m.) fra Lærerrommet (nevnt 2026-11-29)
+
+Produkteier ønsker å dele spill/konkurranser med andre lærere (f.eks. på
+samme skole) UTEN at det er synlig at de kommer fra/henger sammen med
+Lærerrommet. Lærerrommet selv (Klassekart, Vurdering, elevdata) skal
+forbli skjult/privat. Eksplisitt avklart: **Kruttønna skal flyttes til
+en egen "spillside" og skal ikke lenger være en del av Lærerrommet.**
+`raw.githack.com`-adressen (se under) skal også byttes til et ordentlig
+domene - bekreftet nødvendig, men eksplisitt utsatt ("det senere").
+
+**Nåværende arkitektur, kartlagt i kode (ikke tidligere dokumentert)**:
+- De faktiske spill-/aktivitetssidene (Kartet, Reisen, Begrepsreisen,
+  Krigsarkivet-escaperoomet, osv.) ligger IKKE i `laererrommet`-repoet.
+  De ligger i en helt separat GitHub-repo (`krusegull/forste-verdenskrig`)
+  og serveres via `raw.githack.com` - dette er den "rare URL-en"
+  produkteier har reagert på ved deling.
+- **Kruttønna-motoren** (lag-mot-lag-bombespillet, `LiveSpill`/
+  `LiveSpiller`/`LiveLag`-modellene, `src/lib/live/kruttonna.ts`) er
+  derimot native i `laererrommet` - men spørsmålsbanken den bruker
+  (`src/lib/live/bank.ts`) er en håndkopiert kopi av settene fra den
+  andre repoen.
+- `src/lib/portal/katalog.ts` i `laererrommet` er en håndvedlikeholdt
+  SPEIL-indeks av hva som finnes i `forste-verdenskrig`-repoet (kommentar
+  i filen sier eksplisitt at nye temaer/konkurranser må legges inn begge
+  steder) - dette er trolig hovedkilden til at det oppleves rotete.
+- **Personvern-detalj, allerede godt løst**: elevnavn/grupper sendes til
+  det eksterne spillet via URL-ens `#`-fragment (`konkurranseUrl()` i
+  `src/lib/portal/katalog.ts`/`src/lib/poeng/konkurranse.ts`), ikke som
+  del av selve HTTP-forespørselen - dataene treffer dermed aldri
+  raw.githack-serveren eller noen logg der. Dette bør bevisst bevares i
+  en fremtidig løsning, ikke svekkes ved et uhell.
+
+**Retning for når dette tas opp igjen** (produkteier har bekreftet
+prinsippet, men IKKE bedt om bygging ennå - vent til det bes om):
+1. Egen, nøytral merkevare/domene for spillsiden (ikke
+   `raw.githack.com`, og ingen synlig kobling til Lærerrommet-navnet).
+2. Kruttønna-motoren flyttes dit (ut av `laererrommet`-repoet) sammen
+   med (eller ved siden av) `forste-verdenskrig`-innholdet, trolig til
+   én samlet spillside-repo i stedet for to.
+3. To innganger til samme spill: fra Lærerrommet (innlogget lærer, ekte
+   elever, poeng lagret over tid - som i dag) og en anonym/offentlig
+   inngang for andre lærere (kallenavn kun for økten, ingen lagring over
+   tid, ingen kobling til `Student`/`ClassStudent`/`ElevPoeng`).
+4. Enkel tommelfingerregel fremover for "hva er privat vs. delt": alt
+   som rører `Student`/`ClassStudent`/`ElevPoeng`/`VurderingsMal` blir
+   værende strengt i det innloggede Lærerrommet; alt i spillside-
+   overflaten må være statsløst/anonymt by design - ikke et fullt
+   rettighetssystem.
+
+Ikke bygg før det bes om.
