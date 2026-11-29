@@ -9,7 +9,13 @@ import {
   UnsupportedFileError,
   EmptyExtractedTextError,
 } from "@/lib/vurdering/extractFileText";
-import { KRITERIER_FILE_MAX_SIZE, KRITERIER_FILE_ALLOWED_TYPES } from "@/lib/validations";
+import {
+  KRITERIER_FILE_MAX_SIZE,
+  KRITERIER_FILE_ALLOWED_TYPES,
+  KRITERIER_TEXT_MAX_LENGTH,
+} from "@/lib/validations";
+
+const MIN_PASTED_TEXT_LENGTH = 20;
 
 const SYSTEM_PROMPT =
   "Du hjelper en lærer å trekke ut vurderingskriterier fra et dokument de har skrevet selv (f.eks. en " +
@@ -35,25 +41,42 @@ export async function POST(request: Request, { params }: { params: Promise<{ mal
 
   const formData = await request.formData().catch(() => null);
   const file = formData?.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "Ingen fil ble sendt" }, { status: 400 });
-  }
-  if (file.size > KRITERIER_FILE_MAX_SIZE) {
-    return NextResponse.json({ error: "Filen er for stor (maks 5 MB)" }, { status: 400 });
-  }
-  if (!(KRITERIER_FILE_ALLOWED_TYPES as readonly string[]).includes(file.type)) {
-    return NextResponse.json({ error: "Filtypen støttes ikke. Bruk .docx, .pdf eller .txt." }, { status: 400 });
-  }
+  const pastedText = formData?.get("text");
 
   let text: string;
-  try {
-    text = await extractFileText(file);
-  } catch (error) {
-    if (error instanceof UnsupportedFileError || error instanceof EmptyExtractedTextError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+  if (typeof pastedText === "string" && pastedText.trim().length > 0) {
+    const trimmed = pastedText.trim();
+    if (trimmed.length < MIN_PASTED_TEXT_LENGTH) {
+      return NextResponse.json(
+        { error: "Fant ikke nok tekst. Lim inn hele vurderingskriteriene." },
+        { status: 400 }
+      );
     }
-    console.error("Tekstuttrekk fra opplastet fil feilet:", error);
-    return NextResponse.json({ error: "Klarte ikke å lese filen." }, { status: 400 });
+    if (trimmed.length > KRITERIER_TEXT_MAX_LENGTH) {
+      return NextResponse.json(
+        { error: `Teksten er for lang (maks ${KRITERIER_TEXT_MAX_LENGTH.toLocaleString("nb-NO")} tegn).` },
+        { status: 400 }
+      );
+    }
+    text = trimmed;
+  } else if (file instanceof File && file.size > 0) {
+    if (file.size > KRITERIER_FILE_MAX_SIZE) {
+      return NextResponse.json({ error: "Filen er for stor (maks 5 MB)" }, { status: 400 });
+    }
+    if (!(KRITERIER_FILE_ALLOWED_TYPES as readonly string[]).includes(file.type)) {
+      return NextResponse.json({ error: "Filtypen støttes ikke. Bruk .docx, .pdf eller .txt." }, { status: 400 });
+    }
+    try {
+      text = await extractFileText(file);
+    } catch (error) {
+      if (error instanceof UnsupportedFileError || error instanceof EmptyExtractedTextError) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      console.error("Tekstuttrekk fra opplastet fil feilet:", error);
+      return NextResponse.json({ error: "Klarte ikke å lese filen." }, { status: 400 });
+    }
+  } else {
+    return NextResponse.json({ error: "Ingen fil eller tekst ble sendt" }, { status: 400 });
   }
 
   let raw: string;

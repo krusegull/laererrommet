@@ -29,6 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mal
         description: k.description,
         weight: k.weight,
         ekstraBra: k.ekstraBra,
+        kompetansemaal: k.kompetansemaal,
       })),
       updatedAt: mal.updatedAt.toISOString(),
     },

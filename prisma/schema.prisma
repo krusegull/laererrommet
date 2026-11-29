@@ -522,6 +522,11 @@ model VurderingsKriterium {
   weight      Int
   /// Fritekst: hva som regnes som ekstra bra å få med under dette kriteriet.
   ekstraBra   String?
+  /// Fritekst, valgfritt: hvilket/hvilke kompetansemål (LK20) kriteriet
+  /// måler. Lærer-skrevet referanse, ikke hentet automatisk fra Udir -
+  /// gir etterprøvbarhet (eleven/sensor kan se hva vektingen er forankret
+  /// i) uten å kreve en sanntids-integrasjon mot en ekstern læreplan-API.
+  kompetansemaal String?
   order       Int           @default(0)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt

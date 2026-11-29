@@ -32,6 +32,104 @@ et område de har reell fagkompetanse på og ønsker involvering i når det
 spesifiseres — bør trolig avklares i egen samtale før bygging, ikke bare
 implementeres ut fra denne notatteksten alene.
 
+### Forskningsgjennomgang av vekting, tilbakemelding og personvern (2026-11-29)
+
+Produkteier delte et ChatGPT-svar om forskning på vekting av
+vurderingskriterier for norsktentamen, og ba om en bredere gjennomgang:
+er ChatGPTs forslag noe å bygge inn, bør vi tenke mer på læreplanen når
+vi vurderer, forstår elevene tilbakemeldingene våre, og finnes det en
+lovlig vei for navn/elevtekster + KI innenfor Oslo kommunes
+retningslinjer? Eksplisitt krav fra produkteier: **læreren skal fortsatt
+ta de viktigste beslutningene — KI skal ikke få hele ansvaret.**
+
+Gjorde et research-søk (WebSearch, flere kilder) og krysslest funnene mot
+koden slik den sto etter Fase A (fargekodet Word-eksport, fokusInstruks,
+forskningsforankret system-prompt — se tidligere historikk i denne
+filen/commit-loggen). Konklusjonen er at **det meste av det som ble spurt
+om allerede er bygget riktig** — research bekreftet eksisterende
+arkitektur oftere enn den avdekket mangler. Ett konkret tillegg ble
+identifisert og bygget (se siste punkt).
+
+**1. Vekting/analytisk vurdering.** Skrivesenterets NTNU-rapport for
+Udir (2025, "Utvikling av ny eksamen i norsk for 10. trinn, vg2yf og
+vg3") og Udirs eget rammeverk for eksamensoppgaver støtter **analytisk**
+vurdering (hvert kriterium vurdert separat) over holistisk, og sier
+eksplisitt at eleven/sensor skal kjenne til hva som vektlegges tyngst.
+Dette er allerede appens design: frie, lærerdefinerte, vektede
+kriterier, vurdert ett om gangen av KI-en (`ai-forslag/route.ts`), med
+lærer-justerbar vekting. **Ingen ny vektingslogikk er bygget.**
+ChatGPTs konkrete prosenttabell (oppgaveforståelse 25 %, innhold 25 %,
+språk 20 %, struktur 15 %, formalia 10 %, kildebruk 5 %) er **ikke** en
+offisiell Udir-vekting — ChatGPT sier dette selv, og Skrivesenterets
+egen rapport nevner at en utprøving fant at oppgitte vektingsprosenter
+ikke endret lærernes holistiske vurderinger, og at Udir på
+rapporttidspunktet ikke hadde innført en analytisk poengmodell. Den bør
+derfor ikke bygges inn som en fast mal/standard. Korrigerer også en
+detalj fra ChatGPTs svar: Normprosjektet (NTNU/Skrivesenteret/UiO/UiA)
+har **seks** vurderingsområder (Kommunikasjon, Innhold, Tekstoppbygging,
+Språkbruk, Rettskriving og tegnsetting, Bruk av skriftmediet), ikke sju
+som oppgitt.
+
+**Det ene konkrete tillegget som ble bygget**: et valgfritt
+kompetansemål-felt (LK20) per kriterium (`kompetansemaal` på
+`VurderingsKriterium`), fritekst skrevet av læreren selv — ikke hentet
+automatisk fra en Udir-API. Adresserer direkte Udirs prinsipp om at
+vektlegging skal være kjent/etterprøvbar: feltet gis til KI-en som
+kontekst (kommentaren skal vurdere opp mot nettopp det oppgitte målet),
+og vises i kursiv bak kriterienavnet i "Vurdering per kriterium" i
+eksportert Word-dokument, altså synlig for eleven.
+
+**2. Forstår elevene tilbakemeldingene?** Bueie (2017, UiO-avhandling
+"Slike kommentarer er de som hjelper") fant at elever i hovedsak
+forstår lærerkommentarer godt, men at **fargekoder spesifikt** er der
+elever oftest misforstår. Sjekket mot `src/lib/vurdering/docxContent.ts`
+— `buildIntroLegend()` gir allerede eleven en tydelig fargeforklaring
+(rosa/gult/grønt) øverst i hvert eksportert dokument, bygget i en
+tidligere fase av denne sesjonen. **Allerede korrekt — ingen endring.**
+Bueie (2015) og Eriksen (2017) finner også at elever foretrekker
+kommentarer som forklarer HVA som er bra/dårlig og HVORFOR, ikke bare
+flagger feil; system-prompten i `ai-forslag/route.ts` krever allerede
+dette for alle fargekategorier (rosa/gult/grønt). Bekreftet, ingen
+endring.
+
+**3. Gir læreren fra seg ansvaret til KI-en?** Sjekket GDPR artikkel 22
+(automatiserte avgjørelser) opp mot `ElevtekstEditor.tsx`: KI-forslaget
+fylles kun inn i lokale, redigerbare utkast (`scoreDraft`,
+`feedbackDraft`, `feedForwardDraft`) — score/karakter/tilbakemelding
+lagres først når læreren selv trykker lagre, som en separat PATCH. Rene
+beslutningsstøtte-systemer (der et menneske tar den faktiske
+avgjørelsen) faller utenfor art. 22. **Allerede korrekt arkitektur** —
+bekrefter at "læreren tar de viktigste beslutningene" er sant i koden,
+ikke bare i prompt-teksten.
+
+**4. Lovlig bruk innenfor Oslo kommunes retningslinjer?** Oslo kommunes
+offisielle KI-veileder (oslo.kommune.no, "Kunstig intelligens (KI) i
+Osloskolen") sier at personopplysninger om elever **aldri** skal deles
+med KI, og at KI ikke kan erstatte lærerens faglige skjønn. Appen sender
+allerede kun en pseudonym `Student.label` til KI-en (aldri fullt navn) —
+dette stemmer med retningslinjen. Restrisikoen er identifiserbar
+informasjon skrevet INNI selve elevteksten (f.eks. om eleven selv
+skriver eget navn/adresse i løpende tekst) — allerede identifisert i
+"Personvern ved opplasting av elevtekster" over, fortsatt "ikke bygg før
+det bes om". KS SkoleSec sin DPIA-veileder for KI i læringsressurser
+bekrefter at KI-basert vurdering av elevdata typisk krever en
+personvernkonsekvensvurdering (DPIA) utført av skoleeier/kommune, og at
+dette kan være vanskelig å forene med prinsippene om åpenhet,
+dataminimering og formålsbegrensning. **Dette er en institusjonell/
+juridisk avgjørelse produkteier må ta med skole/kommune selv — ikke noe
+som kan "kodes til" compliance alene.** Det finnes ingen generell norsk
+Datatilsynet-veiledning spesifikt om KI-støttet elevvurdering (kun
+tilsynsrapporter/sandkasseprosjekter), så dette bør sjekkes direkte mot
+datatilsynet.no og osloskolen.no før en eventuell skole-/kommunesamtale,
+ikke tas som endelig avklart her.
+
+**Konklusjon**: ingen ytterligere kode bygget utover kompetansemål-
+feltet — en bevisst konklusjon av at research i hovedsak bekreftet at
+appens eksisterende arkitektur (analytisk vurdering, fargelegende,
+lærer-i-kontroll, pseudonymisering) allerede følger god forskning og
+Oslo kommunes egne retningslinjer, ikke at mindre ble gjort enn spurt
+om.
+
 ## Kategori: Struktur i hverdagen (nevnt 2026-08-25)
 
 Samlekategori for lærerens daglige/ukentlige struktur. Avklart med

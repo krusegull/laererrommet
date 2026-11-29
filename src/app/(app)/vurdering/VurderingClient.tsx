@@ -23,7 +23,7 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 function newKriterium(): Kriterium {
-  return { id: crypto.randomUUID(), name: "", description: "", weight: 0, ekstraBra: "" };
+  return { id: crypto.randomUUID(), name: "", description: "", weight: 0, ekstraBra: "", kompetansemaal: "" };
 }
 
 function MalerEditor() {
@@ -38,6 +38,8 @@ function MalerEditor() {
   const [savingKriterier, setSavingKriterier] = useState(false);
   const [uploadingKriterier, setUploadingKriterier] = useState(false);
   const [uploadSuccessCount, setUploadSuccessCount] = useState<number | null>(null);
+  const [showPasteText, setShowPasteText] = useState(false);
+  const [pasteText, setPasteText] = useState("");
   const [savingSkala, setSavingSkala] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,28 +141,36 @@ function MalerEditor() {
     }
   }
 
-  async function handleKriterierFileUpload(file: File) {
+  async function handleKriterierFileUpload(input: File | string) {
     if (!mal) return;
     setUploadingKriterier(true);
     setUploadSuccessCount(null);
     setError(null);
     try {
       const formData = new FormData();
-      formData.set("file", file);
+      if (typeof input === "string") {
+        formData.set("text", input);
+      } else {
+        formData.set("file", input);
+      }
       const res = await fetch(`/api/vurdering/maler/${mal.id}/kriterier/fra-fil`, {
         method: "POST",
         body: formData,
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Klarte ikke å tolke filen");
+      if (!res.ok) throw new Error(data.error ?? "Klarte ikke å tolke teksten");
       const extracted: Kriterium[] = data.kriterier.map((k: Omit<Kriterium, "id">) => ({
         ...k,
         id: crypto.randomUUID(),
       }));
       setKriterierDraft(extracted);
       setUploadSuccessCount(extracted.length);
+      if (typeof input === "string") {
+        setPasteText("");
+        setShowPasteText(false);
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Klarte ikke å tolke filen");
+      setError(e instanceof Error ? e.message : "Klarte ikke å tolke teksten");
     } finally {
       setUploadingKriterier(false);
     }
@@ -339,6 +349,11 @@ function MalerEditor() {
                     rows={2}
                     className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
+                  <Input
+                    placeholder="Kompetansemål kriteriet måler, LK20 (valgfritt), f.eks. «NOR01-03: ... reflektere over hvordan språk...»"
+                    value={k.kompetansemaal ?? ""}
+                    onChange={(e) => updateKriterium(k.id, { kompetansemaal: e.target.value })}
+                  />
                 </div>
               ))}
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -360,6 +375,13 @@ function MalerEditor() {
                       className="text-xs file:mr-2 file:rounded-button file:border-0 file:bg-primary/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-primary"
                     />
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPasteText((prev) => !prev)}
+                    className="text-sm text-foreground/60 underline-offset-2 hover:text-primary hover:underline"
+                  >
+                    {showPasteText ? "Lukk" : "Lim inn tekst i stedet"}
+                  </button>
                 </div>
                 <Button
                   type="button"
@@ -371,9 +393,34 @@ function MalerEditor() {
                   Lagre kriterier
                 </Button>
               </div>
+              {showPasteText && (
+                <div className="flex flex-col gap-2 rounded-button border border-dashed border-line p-3">
+                  <textarea
+                    autoFocus
+                    value={pasteText}
+                    onChange={(e) => setPasteText(e.target.value)}
+                    rows={6}
+                    disabled={uploadingKriterier}
+                    placeholder="Lim inn vurderingskriteriene her..."
+                    className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                  <div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleKriterierFileUpload(pasteText)}
+                      loading={uploadingKriterier}
+                      disabled={pasteText.trim().length === 0}
+                    >
+                      Tolk tekst
+                    </Button>
+                  </div>
+                </div>
+              )}
               {uploadSuccessCount !== null && (
                 <p className="text-sm text-success">
-                  Hentet {uploadSuccessCount} kriterier fra filen. Se gjennom og juster før du lagrer.
+                  Hentet {uploadSuccessCount} kriterier. Se gjennom og juster før du lagrer.
                 </p>
               )}
               {!kriterierNamesOk && (

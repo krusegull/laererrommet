@@ -9,6 +9,8 @@ export interface Kriterium {
   description?: string;
   weight: number;
   ekstraBra?: string;
+  /** Valgfri lærer-skrevet referanse til hvilket kompetansemål (LK20) kriteriet måler. */
+  kompetansemaal?: string;
 }
 
 export type KommentarKilde = "laerer" | "ki";

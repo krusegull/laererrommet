@@ -282,14 +282,25 @@ export function buildElevtekstDocument(args: { tekst: OwnedElevTekst; authorName
     const perKriterium = tekst.mal.kriterier
       .map((kriterium) => {
         const vurdering = kriterieVurdering.find((v) => v.kriteriumId === kriterium.id);
-        return vurdering?.kommentar ? { name: kriterium.name, kommentar: vurdering.kommentar } : null;
+        return vurdering?.kommentar
+          ? { name: kriterium.name, kommentar: vurdering.kommentar, kompetansemaal: kriterium.kompetansemaal }
+          : null;
       })
-      .filter((v): v is { name: string; kommentar: string } => v !== null);
+      .filter((v): v is { name: string; kommentar: string; kompetansemaal: string | null } => v !== null);
 
     if (perKriterium.length > 0) {
       children.push(sectionTitle("Vurdering per kriterium", 24));
-      for (const { name, kommentar } of perKriterium) {
-        children.push(new Paragraph({ children: [new TextRun({ text: name, bold: true, color: "000000" })] }));
+      for (const { name, kommentar, kompetansemaal } of perKriterium) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({ text: name, bold: true, color: "000000" }),
+              ...(kompetansemaal
+                ? [new TextRun({ text: ` (${kompetansemaal})`, italics: true, color: "444444" })]
+                : []),
+            ],
+          })
+        );
         children.push(...textParagraph(kommentar));
       }
     }
