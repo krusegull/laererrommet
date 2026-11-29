@@ -250,7 +250,23 @@ function buildUserMessage(
   return parts.join("\n");
 }
 
-export async function POST(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/**
+ * Ytre sikkerhetsnett: fanger opp ALT som måtte unnslippe de interne
+ * try/catch-blokkene nedenfor (f.eks. en uventet databasefeil) slik at
+ * klienten alltid får gyldig JSON tilbake - aldri Next/Vercels egen,
+ * ikke-JSON feilside (som gir "Unexpected token... is not valid JSON"
+ * i nettleseren i stedet for en lesbar feilmelding).
+ */
+export async function POST(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handlePost(request, context);
+  } catch (error) {
+    console.error("Uventet feil i ai-forslag-ruten:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -299,7 +315,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
           ),
         },
       ],
-      maxTokens: 3072,
+      maxTokens: 4096,
     });
   } catch (error) {
     if (error instanceof AIUnavailableError) {
@@ -401,23 +417,33 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
   // denne poengsummen er lavere enn antallet foreslåtte kommentarer.
   const finalInline = resolvedInline.slice(0, resolveInlineCommentCap(score));
 
-  const createdKommentarer =
-    finalInline.length > 0
-      ? await prisma.$transaction(
-          finalInline.map((k) =>
-            prisma.elevTekstKommentar.create({
-              data: {
-                elevTekstId: tekst.id,
-                startOffset: k.startOffset,
-                endOffset: k.endOffset,
-                kommentar: k.kommentar,
-                kilde: "ki",
-                farge: k.farge,
-              },
-            })
+  // Lagring av innskutte kommentarer er en egen, isolert risiko (databasekall
+  // som i prinsippet kan feile uavhengig av at selve KI-svaret var helt fint).
+  // Feiler DETTE, skal læreren likevel få poengsum/tilbakemelding/fremover-
+  // meldinger tilbake - ikke miste hele forslaget pga. en kommentar-detalj.
+  let createdKommentarer: Awaited<ReturnType<typeof prisma.elevTekstKommentar.create>>[] = [];
+  try {
+    createdKommentarer =
+      finalInline.length > 0
+        ? await prisma.$transaction(
+            finalInline.map((k) =>
+              prisma.elevTekstKommentar.create({
+                data: {
+                  elevTekstId: tekst.id,
+                  startOffset: k.startOffset,
+                  endOffset: k.endOffset,
+                  kommentar: k.kommentar,
+                  kilde: "ki",
+                  farge: k.farge,
+                },
+              })
+            )
           )
-        )
-      : [];
+        : [];
+  } catch (error) {
+    console.error("Lagring av innskutte KI-kommentarer feilet - returnerer resten av forslaget uten dem:", error);
+    createdKommentarer = [];
+  }
 
   return NextResponse.json({
     score,
