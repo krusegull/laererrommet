@@ -281,7 +281,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
         },
       ],
       maxTokens: 3072,
-      temperature: 0.2,
     });
   } catch (error) {
     if (error instanceof AIUnavailableError) {

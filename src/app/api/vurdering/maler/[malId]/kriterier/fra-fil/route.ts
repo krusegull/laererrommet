@@ -85,7 +85,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ mal
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: text }],
       maxTokens: 2048,
-      temperature: 0.2,
     });
   } catch (error) {
     if (error instanceof AIUnavailableError) {
