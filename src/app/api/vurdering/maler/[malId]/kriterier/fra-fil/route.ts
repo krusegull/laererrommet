@@ -15,6 +15,10 @@ import {
   KRITERIER_TEXT_MAX_LENGTH,
 } from "@/lib/validations";
 
+/** KI-tolkningen her kan ta mer enn standard tidsgrense for
+ * funksjonskjøring (ofte 10s) - utvid eksplisitt. */
+export const maxDuration = 60;
+
 const MIN_PASTED_TEXT_LENGTH = 20;
 
 const SYSTEM_PROMPT =

@@ -8,6 +8,11 @@ import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
 import { formatFeedForwardList } from "@/lib/vurdering/feedForward";
 import type { KriterieVurdering, SkalaEntry } from "@/lib/vurdering/types";
 
+/** KI-genereringen her (flere kriterier vurdert hver for seg, samlet
+ * tilbakemelding, inntil 10 kommentarer) kan ta mer enn standard
+ * tidsgrense for funksjonskjøring (ofte 10s) - utvid eksplisitt. */
+export const maxDuration = 60;
+
 const MAX_CALIBRATION_EXAMPLES = 3;
 const CALIBRATION_EXCERPT_LENGTH = 500;
 /** Øvre tak vi ber KI-en om, uansett nivå - selve antallet som faktisk
