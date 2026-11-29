@@ -22,6 +22,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mal
       id: mal.id,
       name: mal.name,
       description: mal.description,
+      oppgavetekst: mal.oppgavetekst,
       skala: mal.skala,
       kriterier: mal.kriterier.map((k) => ({
         id: k.id,
@@ -62,7 +63,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ ma
     data: parsed.data,
   });
 
-  return NextResponse.json({ mal: { id: updated.id, name: updated.name, description: updated.description } });
+  return NextResponse.json({
+    mal: { id: updated.id, name: updated.name, description: updated.description, oppgavetekst: updated.oppgavetekst },
+  });
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ malId: string }> }) {

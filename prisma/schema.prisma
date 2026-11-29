@@ -404,6 +404,10 @@ model VurderingsMal {
   user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
   description String?
+  /// Oppgaveteksten elevene fikk utdelt - gir KI-en faktisk kontekst for å
+  /// vurdere oppgaveforståelse (har eleven svart på det som faktisk ble
+  /// spurt om), ikke bare kriteriene isolert.
+  oppgavetekst String?
   /// Karakterskala: liste av {label, minScore}, sortert stigende på minScore.
   skala       Json                  @default("[]")
   kriterier   VurderingsKriterium[]

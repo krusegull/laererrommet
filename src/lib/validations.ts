@@ -401,9 +401,12 @@ export const malCreateSchema = z.object({
   description: z.string().trim().max(500).optional(),
 });
 
+export const OPPGAVETEKST_MAX_LENGTH = 20000;
+
 export const malUpdateSchema = z.object({
   name: z.string().trim().min(1, "Navn på malen er påkrevd").max(100).optional(),
   description: z.string().trim().max(500).optional().nullable(),
+  oppgavetekst: z.string().trim().max(OPPGAVETEKST_MAX_LENGTH).optional().nullable(),
 });
 
 export const skalaEntrySchema = z.object({

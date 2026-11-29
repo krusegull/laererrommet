@@ -48,7 +48,8 @@ function resolveInlineCommentCap(score: number): number {
 const BASE_SYSTEM_PROMPT =
   "Du hjelper en lærer å vurdere en elevtekst opp mot en vurderingsmal med vektede kriterier. " +
   "Du får elevteksten, kriteriene (id, navn, eventuell beskrivelse, vekting i prosent, hva som " +
-  "regnes som ekstra bra å få med, og eventuelt hvilket kompetansemål kriteriet er forankret i), og " +
+  "regnes som ekstra bra å få med, og eventuelt hvilket kompetansemål kriteriet er forankret i), " +
+  "eventuelt selve oppgaveteksten elevene fikk utdelt, og " +
   "eventuelt noen kalibreringseksempler - tekster denne læreren " +
   "allerede har vurdert ferdig for samme mal, med lærerens faktiske poengsum og tilbakemelding. Bruk " +
   "kalibreringseksemplene til å treffe denne lærerens standard (hvor streng/snill, hva slags " +
@@ -60,7 +61,11 @@ const BASE_SYSTEM_PROMPT =
   "eksempler fra teksten der det passer, og om kriteriets «ekstra bra»-indikatorer er oppfylt (hvis " +
   "kriteriet har noen - sett ekstraBraOppfylt til null hvis det ikke har noen). Hvis kriteriet har et " +
   "oppgitt kompetansemål, skal kommentaren vurdere opp mot nettopp DET kompetansemålet - ikke en generell " +
-  "oppfatning av kriterienavnet alene. Vær realistisk - ikke overdrevent snill eller streng. " +
+  "oppfatning av kriterienavnet alene. Hvis du får oppgaveteksten elevene fikk utdelt: bruk den aktivt til " +
+  "å vurdere oppgaveforståelse - har eleven faktisk svart på det oppgaven spør om, eller har teksten drevet " +
+  "bort fra oppgaven selv om den isolert sett er velskrevet? En tekst som er velskrevet, men ikke svarer på " +
+  "det oppgaven faktisk ber om, skal IKKE få full poengandel bare fordi språket er bra. " +
+  "Vær realistisk - ikke overdrevent snill eller streng. " +
   "Vurder kriteriene kun på innhold og kvalitet - ikke la lengden på teksten i seg selv påvirke " +
   "poengandelen. En kort, presis tekst skal kunne få full poengandel på et kriterium hvis den oppfyller " +
   "det; en lang tekst med fyllord eller gjentakelser skal ikke få bonus for lengde. " +
@@ -183,11 +188,13 @@ function buildUserMessage(
   }[],
   calibrationExamples: CalibrationExample[],
   erTentamen: boolean,
-  maal: MaalLabels | null
+  maal: MaalLabels | null,
+  oppgavetekst: string | null
 ) {
   const parts = [
     erTentamen ? "Dette er en tentamen/sluttvurdering." : "Dette er en løpende tekst skrevet underveis.",
     "",
+    ...(oppgavetekst ? ["Oppgaveteksten elevene fikk utdelt:", oppgavetekst, ""] : []),
     "Elevtekst:",
     tekst,
     "",
@@ -277,7 +284,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ te
       messages: [
         {
           role: "user",
-          content: buildUserMessage(tekst.tekst, tekst.mal.kriterier, calibrationExamples, tekst.erTentamen, maal),
+          content: buildUserMessage(
+            tekst.tekst,
+            tekst.mal.kriterier,
+            calibrationExamples,
+            tekst.erTentamen,
+            maal,
+            tekst.mal.oppgavetekst
+          ),
         },
       ],
       maxTokens: 3072,

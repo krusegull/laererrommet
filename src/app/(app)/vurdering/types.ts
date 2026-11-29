@@ -12,6 +12,7 @@ export interface MalDetail {
   id: string;
   name: string;
   description: string | null;
+  oppgavetekst: string | null;
   skala: SkalaEntry[];
   kriterier: Kriterium[];
   updatedAt: string;
