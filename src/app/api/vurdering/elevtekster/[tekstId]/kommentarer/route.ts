@@ -5,7 +5,17 @@ import { prisma } from "@/lib/prisma";
 import { elevTekstKommentarCreateSchema } from "@/lib/validations";
 import { getOwnedElevTekst } from "@/lib/vurdering/getOwnedElevTekst";
 
-export async function POST(request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
+export async function POST(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handlePost(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved opprettelse av kommentar:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

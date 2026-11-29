@@ -11,7 +11,17 @@ import { KRITERIER_FILE_MAX_SIZE, KRITERIER_FILE_ALLOWED_TYPES } from "@/lib/val
  * lagres ordrett (ikke tolkes/struktureres). Læreren ser gjennom og
  * redigerer teksten før den lagres via PATCH på selve malen.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ malId: string }> }) {
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
+export async function POST(request: Request, context: { params: Promise<{ malId: string }> }) {
+  try {
+    return await handlePost(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved opplasting av oppgavetekst:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request, { params }: { params: Promise<{ malId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
