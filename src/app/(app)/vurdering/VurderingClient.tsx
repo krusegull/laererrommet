@@ -41,6 +41,10 @@ function MalerEditor() {
   const [showPasteText, setShowPasteText] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [savingSkala, setSavingSkala] = useState(false);
+  const [oppgavetekstDraft, setOppgavetekstDraft] = useState("");
+  const [savingOppgavetekst, setSavingOppgavetekst] = useState(false);
+  const [uploadingOppgavetekst, setUploadingOppgavetekst] = useState(false);
+  const [oppgavetekstSaved, setOppgavetekstSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,6 +69,8 @@ function MalerEditor() {
         setMal(data.mal);
         setKriterierDraft(data.mal.kriterier.length > 0 ? data.mal.kriterier : []);
         setSkalaDraft(data.mal.skala);
+        setOppgavetekstDraft(data.mal.oppgavetekst ?? "");
+        setOppgavetekstSaved(false);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoadingMal(false));
@@ -117,6 +123,46 @@ function MalerEditor() {
 
   function removeKriterium(id: string) {
     setKriterierDraft((prev) => prev.filter((k) => k.id !== id));
+  }
+
+  async function saveOppgavetekst() {
+    if (!mal) return;
+    setSavingOppgavetekst(true);
+    setOppgavetekstSaved(false);
+    try {
+      const data = await fetchJson<{ mal: { oppgavetekst: string | null } }>(`/api/vurdering/maler/${mal.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ oppgavetekst: oppgavetekstDraft.trim() || null }),
+      });
+      setMal((prev) => (prev ? { ...prev, oppgavetekst: data.mal.oppgavetekst } : prev));
+      setOppgavetekstSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klarte ikke å lagre oppgaveteksten");
+    } finally {
+      setSavingOppgavetekst(false);
+    }
+  }
+
+  async function handleOppgavetekstFileUpload(file: File) {
+    if (!mal) return;
+    setUploadingOppgavetekst(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const res = await fetch(`/api/vurdering/maler/${mal.id}/oppgavetekst/fra-fil`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Klarte ikke å lese filen");
+      setOppgavetekstDraft(data.tekst);
+      setOppgavetekstSaved(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klarte ikke å lese filen");
+    } finally {
+      setUploadingOppgavetekst(false);
+    }
   }
 
   const weightSum = kriterierDraft.reduce((sum, k) => sum + (k.weight || 0), 0);
@@ -291,6 +337,48 @@ function MalerEditor() {
         </div>
       ) : (
         <>
+          <Card
+            header={<h2 className="font-semibold text-foreground">Oppgavetekst</h2>}
+          >
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-foreground/60">
+                Lim inn eller last opp oppgaveteksten elevene fikk utdelt (valgfritt). KI-en bruker den til å
+                vurdere om eleven faktisk har svart på det oppgaven ber om, ikke bare om teksten er velskrevet.
+              </p>
+              <textarea
+                value={oppgavetekstDraft}
+                onChange={(e) => {
+                  setOppgavetekstDraft(e.target.value);
+                  setOppgavetekstSaved(false);
+                }}
+                rows={5}
+                disabled={uploadingOppgavetekst}
+                placeholder="Lim inn oppgaveteksten her..."
+                className="rounded-button border border-line bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 rounded-button border border-dashed border-line px-2 py-1 text-sm text-foreground/60">
+                  <Upload size={14} className="shrink-0" />
+                  <input
+                    type="file"
+                    accept=".docx,.pdf,.txt"
+                    disabled={uploadingOppgavetekst}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) handleOppgavetekstFileUpload(f);
+                    }}
+                    className="text-xs file:mr-2 file:rounded-button file:border-0 file:bg-primary/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-primary"
+                  />
+                </div>
+                <Button type="button" size="sm" onClick={saveOppgavetekst} loading={savingOppgavetekst}>
+                  Lagre oppgavetekst
+                </Button>
+              </div>
+              {oppgavetekstSaved && <p className="text-sm text-success">Lagret.</p>}
+            </div>
+          </Card>
+
           <Card
             header={
               <div className="flex items-center justify-between">
