@@ -1128,3 +1128,36 @@ prinsippet, men IKKE bedt om bygging ennå - vent til det bes om):
    rettighetssystem.
 
 Ikke bygg før det bes om.
+
+### Dele spørsmålssett mellom lærere (nevnt 2026-11-29)
+
+God delingskultur på produkteiers skole: hvis en lærer synes sine egne
+spillspørsmål (konkurransemal-sett, se `verktoy/konkurranse.html` og
+`verktoy/sett/*.json` i `krusegull/forste-verdenskrig`) fungerer godt,
+bør andre lærere kunne ta dem i bruk. **Produkteier har eksplisitt sagt
+de ikke vet hvordan dette bør bygges** - bare lagret som idé, ingen
+retning valgt ennå.
+
+Henger sammen med spillside-separasjonen rett over - denne delingen
+hører naturlig hjemme i den fremtidige spillsiden, ikke i Lærerrommet,
+siden spørsmålssett (i motsetning til elevpoeng) ikke er personopplysninger
+og kan deles fritt.
+
+**Ting som må avklares før dette kan spesifiseres** (ingen av disse er
+besvart - bare notert som åpne spørsmål til neste gang):
+- Omfang: delt med kun kollegaer på samme skole, eller åpent for alle som
+  bruker spillsiden?
+- Mekanisme: i dag lages/lagres sett kun i lærerens egen nettleser
+  (`localStorage`) eller legges inn som statiske filer i repoet av
+  produkteier selv (`verktoy/sett/*.json` + `liste.json`). Reell deling
+  mellom lærere krever trolig noe mer enn statiske filer i et repo - enten
+  en enkel fil-delingsflyt (eksporter/importer JSON, som konkurransemalen
+  allerede støtter for én lærer), eller en felles lagring/database bak
+  spillsiden.
+- Kvalitetskontroll: skal delte sett modereres/godkjennes (f.eks. av
+  produkteier) før andre ser dem, eller er det fri deling?
+- Henger sammen med skole-tilhørighet-konseptet som ble diskutert (men
+  ikke bygget) i forrige punkt - "del med skolen min" krever et begrep om
+  hvilken skole en lærer tilhører, som ikke finnes i dag.
+
+Ikke bygg før det bes om.
