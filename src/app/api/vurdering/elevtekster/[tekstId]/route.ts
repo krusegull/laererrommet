@@ -53,7 +53,17 @@ async function getMaalContext(tekst: NonNullable<Awaited<ReturnType<typeof getOw
   );
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
+export async function GET(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handleGet(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved henting av elevtekst:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -69,7 +79,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tek
   return NextResponse.json({ tekst: serialize(tekst, maalContext) });
 }
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
+export async function PATCH(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handlePatch(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved oppdatering av elevtekst:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -123,7 +143,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ te
   return NextResponse.json({ tekst: serialize(updated, maalContext) });
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
+export async function DELETE(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handleDelete(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved sletting av elevtekst:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

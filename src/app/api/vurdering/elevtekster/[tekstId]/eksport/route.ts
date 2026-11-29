@@ -9,7 +9,24 @@ function sanitizeFilenamePart(value: string): string {
   return value.replace(/[\\/:*?"<>|]/g, "").trim() || "elevtekst";
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
+/**
+ * Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. Spesielt
+ * viktig her: å bygge selve .docx-dokumentet (fargekoder, ekte Word-
+ * kommentarer med tegnposisjoner) er en god del logikk uten tidligere
+ * feilhåndtering - en uventet kombinasjon av data (f.eks. kommentarer med
+ * uvanlige offset-verdier) kunne tidligere krasje hele forespørselen med
+ * Next/Vercels egen ikke-JSON feilside i stedet for en lesbar feilmelding.
+ */
+export async function GET(request: Request, context: { params: Promise<{ tekstId: string }> }) {
+  try {
+    return await handleGet(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved eksport av elevtekst:", error);
+    return NextResponse.json({ error: "Klarte ikke å generere Word-dokumentet. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(_request: Request, { params }: { params: Promise<{ tekstId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

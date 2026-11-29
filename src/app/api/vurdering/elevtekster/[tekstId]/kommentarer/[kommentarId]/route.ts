@@ -5,7 +5,20 @@ import { prisma } from "@/lib/prisma";
 import { elevTekstKommentarUpdateSchema } from "@/lib/validations";
 import { getOwnedElevTekst } from "@/lib/vurdering/getOwnedElevTekst";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ tekstId: string; kommentarId: string }> }
+) {
+  try {
+    return await handlePatch(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved oppdatering av kommentar:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(
   request: Request,
   { params }: { params: Promise<{ tekstId: string; kommentarId: string }> }
 ) {
@@ -53,7 +66,20 @@ export async function PATCH(
   });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ tekstId: string; kommentarId: string }> }
+) {
+  try {
+    return await handleDelete(request, context);
+  } catch (error) {
+    console.error("Uventet feil ved sletting av kommentar:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(
   _request: Request,
   { params }: { params: Promise<{ tekstId: string; kommentarId: string }> }
 ) {
