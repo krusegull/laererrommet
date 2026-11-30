@@ -131,6 +131,20 @@ export const PORTAL: PortalFag[] = [
           { id: "norsk-aust-vagoy", navn: "TROSS", beskrivelse: "Øving til tentamen etter skriverammen", antall: 61 },
         ],
       },
+      {
+        navn: "Språklige virkemidler",
+        ikon: "✨",
+        sti: "norsk/virkemidler/index.html",
+        verktoy: [],
+        konkurranser: [
+          {
+            id: "norsk-virkemidler",
+            navn: "TOLKNINGSKAMPEN",
+            beskrivelse: "Motiv, tema, budskap, kontrast, besjeling, personifikasjon, skildring, sammenligning og metafor",
+            antall: 60,
+          },
+        ],
+      },
     ],
   },
 ];
