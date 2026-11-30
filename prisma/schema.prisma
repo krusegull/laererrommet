@@ -59,6 +59,7 @@ model User {
   maal             Maal[]
   elevPoeng        ElevPoeng[]
   liveSpill        LiveSpill[]
+  retorikkOkt      RetorikkOkt[]
 }
 
 model Student {
@@ -98,6 +99,7 @@ model ClassProfile {
   students      ClassStudent[]
   seatingCharts SeatingChart[]
   elevPoeng     ElevPoeng[]
+  retorikkBase  RetorikkBase?
   createdAt     DateTime       @default(now())
 }
 
@@ -630,4 +632,52 @@ model LiveLag {
   versjon   Int       @default(0)
 
   @@unique([spillId, nr])
+}
+
+model RetorikkOkt {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kode       String            @unique
+  /// Hvilken sak/motion som spilles, f.eks. "mobilforbud" (se src/lib/retorikk/saker/)
+  sakId      String
+  /// "lobby" | "spill" | "slutt"
+  status     String            @default("lobby")
+  /// Knytter økta til en klasse, slik at resultatet kan skrives til RetorikkBase.
+  classProfileId String?
+  /// Selve duellens tilstand (hender, spilte kort, poeng, refleksjoner). Se
+  /// src/lib/retorikk/motor.ts
+  state      Json              @default("{}")
+  versjon    Int               @default(0)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  spillere   RetorikkSpiller[]
+
+  @@index([userId])
+}
+
+model RetorikkSpiller {
+  id        String      @id @default(cuid())
+  oktId     String
+  okt       RetorikkOkt @relation(fields: [oktId], references: [id], onDelete: Cascade)
+  /// Hemmelig nøkkel som ligger i elevens nettleser
+  token     String      @unique
+  navn      String
+  /// "a" | "b", null før lagfordeling
+  lag       String?
+  sistSett  DateTime    @default(now())
+  createdAt DateTime    @default(now())
+
+  @@index([oktId])
+}
+
+model RetorikkBase {
+  id             String       @id @default(cuid())
+  classProfileId String       @unique
+  classProfile   ClassProfile @relation(fields: [classProfileId], references: [id], onDelete: Cascade)
+  /// Vedvarende tilstand: mestring pr. appellform/feilslutningstype, gjennomførte dueller.
+  /// Se src/lib/retorikk/base.ts
+  tilstand       Json         @default("{}")
+  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime     @default(now())
 }
