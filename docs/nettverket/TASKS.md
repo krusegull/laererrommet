@@ -10,6 +10,7 @@
 - [x] Idempotens-fiks for "Lagre til klassens base"
 - [x] E2E-testet: kjernemekanikk (4 elever) + klasse-/base-tilknytning
 - [ ] Committe + pushe til `nettverket-samarbeidsspill`
+- [x] LK20-forankring: ekte, verifiserte kompetansemål (kun lærer ser dem)
 - [ ] Kritisk produktgjennomgang (se sjekkliste i PROGRESS.md) og fiks de 10 største
       svakhetene, med retest
 

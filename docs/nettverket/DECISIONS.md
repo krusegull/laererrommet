@@ -58,3 +58,48 @@ atomisk via samme optimistisk-låste `oppdaterOkt`-mønster som resten av motore
 (`NettverketOktSide.tsx`) viser nå en bekreftelse ("✅ Lagret til klassens base") og
 skjuler knappen i stedet for å la læreren klikke på nytt. Verifisert med et dedikert
 dobbeltkall-testtilfelle: Basen endres identisk enten den skrives til én eller to ganger.
+
+## LK20-forankring: ekte, verbatim kompetansemål lagt til (og VIKTIG funn om læreplanrevisjon 2026)
+La til et `kompetansemaal`-felt (kode + verbatim tekst) på hver av de 4 rollene i
+`vannkrisen.ts`, hentet direkte fra udir.no sine gjeldende læreplansider (ikke
+oppdiktet, ikke omskrevet - se under for kildene). Vises til læreren i sak-velgeren
+(`StartNettverket.tsx`), ALDRI til eleven (bekreftet ved å lese `visning()`-funksjonen
+i `spiller/route.ts`, som allowlister feltene den sender - `kompetansemaal` er ikke
+blant dem).
+
+**Viktig funn**: Flere LK20-læreplaner ble revidert med virkning fra **1.8.2026** (dvs.
+gjeldende for inneværende skoleår, siden dagens dato er 2026-11-30) - de gamle kodene
+er nå "ikkje lenger gyldige" på udir.no:
+- Matematikk: **MAT01-06** (ny) erstattet MAT01-05 (gyldig t.o.m. 31.7.2026)
+- Naturfag: **NAT01-05** (ny) erstattet NAT01-04
+- Samfunnsfag: **SAF01-05** (ny) erstattet SAF01-04
+- Norsk: **NOR01-08** (ny) erstattet NOR01-07 (som igjen erstattet NOR01-06)
+
+Dette er kritisk å huske for Norsk- og Samfunnsfag-spillene: enhver KI-trent
+"kjent" kompetansemål-kode eller -tekst fra før 2026 er nå trolig utdatert. Alle
+kompetansemål i denne appen MÅ verifiseres direkte mot de NÅVÆRENDE kodene over
+(fra sidene selv, under "Kompetansemål etter 10. trinn") - ikke gjenbruk kode/tekst
+fra treningsdata uten å sjekke på nytt.
+
+**Kompetansemålene som faktisk brukes (verbatim, med kode og kilde-URL):**
+- Matematikk (MAT01-06, udir.no/lk20/mat01-06/kompetansemaal-og-vurdering/kv1029):
+  «hente inn og tolke relevant informasjon og reflektere over moglege konsekvensar ved
+  kjøp og sal, renter på sparing, lån og kredittkjøp»
+- Naturfag (NAT01-05, udir.no/lk20/nat01-05/kompetansemaal-og-vurdering/kv1078):
+  «gi eksempler på og drøfte aktuelle dilemmaer knyttet til utnyttelse av
+  naturressurser og tap av biologisk mangfold»
+- Samfunnsfag (SAF01-05, udir.no/lk20/saf01-05/kompetansemaal-og-vurdering/kv1151):
+  «beskrive trekk ved det politiske systemet og velferdssamfunnet i Noreg i dag og
+  reflektere over sentrale utfordringar»
+- Norsk (NOR01-08, udir.no/lk20/nor01-08/kompetansemaal-og-vurdering/kv1110):
+  «bruke kilder på en kritisk måte, markere sitater og vise til kilder på en
+  etterrettelig måte i egne tekster»
+
+**Ærlighet om presisjonsnivået**: ingen av disse fire kompetansemålene nevner
+vannkrise, budsjett-prosentregning, pH eller drikkevann spesifikt - det finnes ingen
+så konkret formulert mål i LK20 (læreplanene er skrevet på et generelt nivå). Hvert
+mål over er det NÆRMESTE ekte, verifiserte treffet for hver rolles fagoppgave (f.eks.
+økonomens budsjett-/prosentoppgave kobles til det generelle "konsekvenser ved
+økonomiske valg"-målet, ikke til et oppdiktet "budsjett-mål"). Dette er bevisst - å
+dikte opp et mer presist-klingende mål ville brutt det eksplisitte kravet om aldri å
+fremstille oppdiktede/omskrevne kompetansemål som offisielle.

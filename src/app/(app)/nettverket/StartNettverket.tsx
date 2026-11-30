@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Network, Users, Droplets, MonitorPlay } from "lucide-react";
+import { Network, Users, Droplets, MonitorPlay, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { VANNKRISEN } from "@/lib/nettverket/saker/vannkrisen";
 
 const SAKER = [
   {
@@ -14,6 +15,7 @@ const SAKER = [
     beskrivelse:
       "Byens vannforsyning er truet. 4 elever får hver sin rolle og hver sin unike informasjon - ingen kan løse saken alene.",
     antallRoller: 4,
+    kompetansemaal: VANNKRISEN.roller.map((r) => ({ fag: r.fag, ...r.kompetansemaal })),
   },
 ];
 
@@ -84,6 +86,24 @@ export function StartNettverket() {
               </p>
             </button>
           ))}
+        </div>
+        <div className="rounded-button border border-line bg-background-subtle p-3">
+          <p className="mb-2 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide opacity-70">
+            <GraduationCap className="h-3.5 w-3.5" /> Kompetansemål denne saken berører (LK20, gjeldende læreplan)
+          </p>
+          <ul className="space-y-1.5 text-xs">
+            {sak.kompetansemaal.map((k, i) => (
+              <li key={i} className="opacity-80">
+                <span className="font-semibold">
+                  {k.fag} ({k.kode}):
+                </span>{" "}
+                «{k.tekst}»
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] opacity-50">
+            Hver elevrolle løser fagoppgaver knyttet til ett av disse målene - se rollenes briefing for detaljer.
+          </p>
         </div>
       </Card>
 

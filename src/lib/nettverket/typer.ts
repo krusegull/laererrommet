@@ -18,6 +18,13 @@ export interface SakRolle {
   oppgaver: SakOppgave[];
   /** Avsløres når alle oppgavene er løst riktig. Vises bare til denne rollen. */
   funn: string;
+  /**
+   * Ekte, verbatim kompetansemål fra gjeldende LK20-læreplan (etter 10. trinn) -
+   * ALDRI oppdiktet eller omskrevet. Vises kun til læreren (StartNettverket.tsx),
+   * ikke til eleven. Se docs/nettverket/DECISIONS.md for kilder og hvilken
+   * læreplanversjon som gjelder.
+   */
+  kompetansemaal: { kode: string; tekst: string };
 }
 
 export interface SakBeslutning {

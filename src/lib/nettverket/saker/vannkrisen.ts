@@ -36,6 +36,11 @@ export const VANNKRISEN: Sak = {
       ],
       funn:
         "Krisepakken gir rom for inntil 360 000 kr ekstra i år - men IKKE nok til både et nytt renseanlegg (420 000 kr) OG kompensasjon til innbyggerne samtidig.",
+      kompetansemaal: {
+        kode: "MAT01-06",
+        tekst:
+          "hente inn og tolke relevant informasjon og reflektere over moglege konsekvensar ved kjøp og sal, renter på sparing, lån og kredittkjøp",
+      },
     },
     {
       id: "forsker",
@@ -71,6 +76,10 @@ export const VANNKRISEN: Sak = {
       ],
       funn:
         "Vannprøvene viser bakterienivå over trygg grense og unormalt høy pH. Vannet MÅ renses med klorering eller UV-behandling - et enkelt sandfilter er ikke nok.",
+      kompetansemaal: {
+        kode: "NAT01-05",
+        tekst: "gi eksempler på og drøfte aktuelle dilemmaer knyttet til utnyttelse av naturressurser og tap av biologisk mangfold",
+      },
     },
     {
       id: "planlegger",
@@ -106,6 +115,10 @@ export const VANNKRISEN: Sak = {
       ],
       funn:
         "En kartlegging viser at de eldste innbyggerne og barnefamiliene i det tettest befolkede området vil rammes hardest av en lengre vannrasjonering - de har minst egne reserver å falle tilbake på.",
+      kompetansemaal: {
+        kode: "SAF01-05",
+        tekst: "beskrive trekk ved det politiske systemet og velferdssamfunnet i Noreg i dag og reflektere over sentrale utfordringar",
+      },
     },
     {
       id: "kommunikator",
@@ -141,6 +154,10 @@ export const VANNKRISEN: Sak = {
       ],
       funn:
         "Et uverifisert rykte om at vannet er «giftig» sprer seg i sosiale medier. Mattilsynets offisielle rapport bekrefter forhøyet bakterienivå, men IKKE at vannet er giftig - ryktet overdriver faren, men det er fortsatt et reelt behov for tiltak.",
+      kompetansemaal: {
+        kode: "NOR01-08",
+        tekst: "bruke kilder på en kritisk måte, markere sitater og vise til kilder på en etterrettelig måte i egne tekster",
+      },
     },
   ],
   lagsjekk: {
