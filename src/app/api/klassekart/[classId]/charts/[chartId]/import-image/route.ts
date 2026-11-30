@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { ROOM_OBJECT_TYPES, importClassImageSchema } from "@/lib/validations";
 import { getOwnedChart } from "@/lib/klassekart/getOwnedChart";
+import { stripLeadingNumber } from "@/lib/klassekart/stripNumbering";
 import { askClaudeWithImage, AIUnavailableError } from "@/lib/anthropic";
 import type { Grupper, LockEntry, Pod, PodSeats, RoomObject } from "@/lib/klassekart/types";
 
@@ -16,8 +17,9 @@ const SYSTEM_PROMPT =
   '"groups":[{"x":0-100,"y":0-100,"students":["Navn1","Navn2"]}]}\n' +
   "x/y er posisjon i prosent av bildet (0,0 er øverst til venstre). Bruk \"egen\" for gjenstander som ikke passer " +
   "de andre typene (behold den opprinnelige teksten som label, f.eks. \"PC-skap\"). Hver gruppe er pultene som " +
-  "står fysisk sammen, med elevnavnene som står skrevet der, i lesbar rekkefølge. Skriv navnene nøyaktig som de " +
-  "står i bildet.";
+  "står fysisk sammen, med elevnavnene som står skrevet der, i lesbar rekkefølge. Skriv bare selve navnet - " +
+  "hvis det står et listenummer foran navnet (f.eks. \"15. Usman\" eller \"15) Usman\"), skal nummeret utelates " +
+  "og bare \"Usman\" tas med.";
 
 function clampPct(n: unknown): number {
   const num = typeof n === "number" && Number.isFinite(n) ? n : 50;
@@ -98,7 +100,10 @@ export async function POST(
       x: clampPct(g.x),
       y: clampPct(g.y),
       students: Array.isArray(g.students)
-        ? g.students.filter((n): n is string => typeof n === "string" && n.trim().length > 0).map((n) => n.trim())
+        ? g.students
+            .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+            .map((n) => stripLeadingNumber(n))
+            .filter((n) => n.length > 0)
         : [],
     }))
     .filter((g) => g.students.length > 0);

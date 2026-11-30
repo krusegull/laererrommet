@@ -309,6 +309,16 @@ export function KlassekartClient() {
     }
   }
 
+  async function handleStripNumbering() {
+    if (!detail) return 0;
+    const data = await fetchJson<{ fixedCount: number; students: ClassDetail["students"] }>(
+      `/api/klassekart/${detail.id}/students/strip-numbering`,
+      { method: "POST" }
+    );
+    setDetail((prev) => (prev ? { ...prev, students: data.students } : prev));
+    return data.fixedCount;
+  }
+
   async function handleGenerate(instruks?: string) {
     if (!detail || !chart) return {};
     try {
@@ -590,6 +600,7 @@ export function KlassekartClient() {
                   onUpdate={handleUpdateStudent}
                   onDelete={handleDeleteStudent}
                   onBulkAdd={handleBulkAddStudents}
+                  onStripNumbering={handleStripNumbering}
                 />
               )}
               {tab === "kart" && (
