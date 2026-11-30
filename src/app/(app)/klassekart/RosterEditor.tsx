@@ -7,13 +7,14 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
 import { sortByName } from "@/lib/sortByName";
+import { stripLeadingNumber } from "@/lib/klassekart/stripNumbering";
 import type { Gender, StudentLite } from "@/lib/klassekart/types";
 
 /** Ett navn per linje. Fjerner nummerering («1. », «2) ») og linjer som «Totalt: 28 elever». */
 function parseNameLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.replace(/^\s*\d+\s*[.)]\s*/, "").trim())
+    .map((line) => stripLeadingNumber(line))
     // Hopp over overskrifter («10A:») og oppsummeringer («Totalt: 28 elever»).
     .filter((line) => line && !line.endsWith(":") && !/^totalt\b/i.test(line));
 }
@@ -32,12 +33,14 @@ export function RosterEditor({
   onUpdate,
   onDelete,
   onBulkAdd,
+  onStripNumbering,
 }: {
   students: StudentLite[];
   onAdd: (name: string, gender: Gender) => void;
   onUpdate: (id: string, patch: { name?: string; gender?: Gender }) => void;
   onDelete: (id: string) => void;
   onBulkAdd: (students: { name: string; gender: Gender }[]) => Promise<void>;
+  onStripNumbering: () => Promise<number>;
 }) {
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender>("ukjent");
@@ -47,6 +50,20 @@ export function RosterEditor({
   const [boyNames, setBoyNames] = useState("");
   const [girlNames, setGirlNames] = useState("");
   const [bulkAdding, setBulkAdding] = useState(false);
+  const [strippingNumbers, setStrippingNumbers] = useState(false);
+  const [strippedMsg, setStrippedMsg] = useState<string | null>(null);
+  const hasNumberedNames = students.some((s) => /^\s*\d+\s*[.)]\s*/.test(s.name));
+
+  async function handleStripNumbering() {
+    setStrippingNumbers(true);
+    try {
+      const n = await onStripNumbering();
+      setStrippedMsg(n > 0 ? `Fjernet nummerering fra ${n} navn.` : "Fant ingen navn med nummerering.");
+      setTimeout(() => setStrippedMsg(null), 4000);
+    } finally {
+      setStrippingNumbers(false);
+    }
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,9 +96,21 @@ export function RosterEditor({
   return (
     <Card className="max-w-2xl">
       <div className="flex flex-col gap-2">
+        {hasNumberedNames && (
+          <div className="mb-1 flex flex-wrap items-center gap-2 rounded-button bg-amber-500/10 px-3 py-2 text-sm text-foreground/80">
+            <span className="flex-1">Noen navn har et listenummer foran seg (f.eks. «15. Usman»).</span>
+            <Button type="button" size="sm" variant="secondary" loading={strippingNumbers} onClick={handleStripNumbering}>
+              🧹 Fjern nummerering
+            </Button>
+          </div>
+        )}
+        {strippedMsg && <p className="text-sm text-success">{strippedMsg}</p>}
         {students.length === 0 && <p className="text-sm text-foreground/50">Ingen elever lagt til ennå.</p>}
         {sortByName(students, (s) => s.name).map((s) => (
-          <div key={s.id} className="flex items-center gap-2 rounded-button border border-line px-3 py-2">
+          // Navnet er med i key: React lar en contentEditable-node styre sin egen tekst etter
+          // første rendring, så et navn endret et annet sted enn ved å skrive i selve feltet
+          // (f.eks. "Fjern nummerering") vises ikke uten at noden remountes.
+          <div key={s.id + ":" + s.name} className="flex items-center gap-2 rounded-button border border-line px-3 py-2">
             <span
               contentEditable
               suppressContentEditableWarning
