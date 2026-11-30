@@ -594,6 +594,8 @@ export function KlassekartClient() {
               )}
               {tab === "kart" && (
                 <SeatingView
+                  className={detail.name}
+                  chartLabel={chartLabel(chart)}
                   roomObjects={chart.roomObjects}
                   podLayout={chart.podLayout}
                   pods={chart.pods}
