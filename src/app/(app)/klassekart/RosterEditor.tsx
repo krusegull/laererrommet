@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
+import { sortByName } from "@/lib/sortByName";
 import type { Gender, StudentLite } from "@/lib/klassekart/types";
 
 /** Ett navn per linje. Fjerner nummerering («1. », «2) ») og linjer som «Totalt: 28 elever». */
@@ -79,7 +80,7 @@ export function RosterEditor({
     <Card className="max-w-2xl">
       <div className="flex flex-col gap-2">
         {students.length === 0 && <p className="text-sm text-foreground/50">Ingen elever lagt til ennå.</p>}
-        {students.map((s) => (
+        {sortByName(students, (s) => s.name).map((s) => (
           <div key={s.id} className="flex items-center gap-2 rounded-button border border-line px-3 py-2">
             <span
               contentEditable

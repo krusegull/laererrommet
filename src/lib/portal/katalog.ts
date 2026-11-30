@@ -144,6 +144,40 @@ export function konkurranserFor(fag: string): (PortalKonkurranse & { tema: strin
   );
 }
 
+/** Finner en konkurranse på tvers av alle fag, f.eks. for å slå opp temanavnet fra en sett-id alene. */
+export function finnKonkurranse(
+  settId: string
+): (PortalKonkurranse & { tema: string; fagId: PortalFag["id"] }) | undefined {
+  for (const f of PORTAL) {
+    for (const t of f.temaer) {
+      const k = t.konkurranser.find((k) => k.id === settId);
+      if (k) return { ...k, tema: t.navn.replace(/^.*– /, "").replace(/[«»]/g, ""), fagId: f.id };
+    }
+  }
+  return undefined;
+}
+
+/** Elevene og gruppene i #lr=-formatet konkurransemalen forventer, for en gitt klasse. */
+export function buildLrPayload(
+  klasse: { id: string; name: string; students: { id: string; name: string }[]; grupper: string[][] },
+  fagId: string,
+  tema: string
+) {
+  const navn = new Map(klasse.students.map((s) => [s.id, s.name]));
+  return {
+    v: 1,
+    classId: klasse.id,
+    klasse: klasse.name,
+    fag: fagId,
+    tema,
+    alle: klasse.students.map((s) => ({ id: s.id, navn: s.name })),
+    lag: klasse.grupper.slice(0, 8).map((g, i) => ({
+      navn: "Gruppe " + (i + 1),
+      elever: g.map((id) => ({ id, navn: navn.get(id) ?? "" })),
+    })),
+  };
+}
+
 /**
  * Adresse som åpner en konkurranse. Lag/elever sendes i #-delen (lr), som
  * aldri går til noen server.

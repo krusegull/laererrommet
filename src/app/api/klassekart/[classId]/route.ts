@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { classProfileUpdateSchema } from "@/lib/validations";
 import { getOwnedClass } from "@/lib/klassekart/getOwnedClass";
+import { sortByName } from "@/lib/sortByName";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
@@ -21,7 +22,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cla
     class: {
       id: classProfile.id,
       name: classProfile.name,
-      students: classProfile.students.map((s) => ({ id: s.id, name: s.name, gender: s.gender })),
+      students: sortByName(classProfile.students, (s) => s.name).map((s) => ({ id: s.id, name: s.name, gender: s.gender })),
       charts: classProfile.seatingCharts.map((c) => ({
         id: c.id,
         label: c.label,
