@@ -423,7 +423,7 @@ function Spill({ token, ut }: { token: string; ut: () => void }) {
             onChange={(e) => setBegrunnelse(e.target.value)}
             placeholder="Kort begrunnelse (valgfritt) - hvorfor valgte dere dette?"
             rows={3}
-            className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm outline-none placeholder:opacity-50"
+            className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm placeholder:opacity-50 focus:border-indigo-300 focus:outline-none"
           />
           <p className="text-center text-xs opacity-50">Trykk på forslaget dere er enige om for å sende det inn.</p>
         </div>
