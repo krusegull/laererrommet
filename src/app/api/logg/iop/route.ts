@@ -13,7 +13,17 @@ bruke navn i svaret ditt (skriv "eleven"). Foreslå ett konkret, målbart IOP-pu
 basert på mønstrene i notatene, med et kort forslag til tiltak. Presiser alltid at
 dette er et utkast læreren selv må kvalitetssikre og tilpasse. Norsk bokmål.`;
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/logg/iop:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

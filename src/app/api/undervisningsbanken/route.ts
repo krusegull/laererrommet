@@ -10,7 +10,17 @@ import {
   LESSON_PLAN_ALLOWED_FILE_TYPES,
 } from "@/lib/validations";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: Request) {
+  try {
+    return await handleGet(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/undervisningsbanken:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -66,7 +76,17 @@ export async function GET(request: Request) {
   return NextResponse.json({ plans: data, subjects: LESSON_PLAN_SUBJECTS, gradeBands: LESSON_PLAN_GRADE_BANDS });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/undervisningsbanken:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

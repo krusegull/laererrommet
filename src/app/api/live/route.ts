@@ -5,7 +5,17 @@ import { prisma } from "@/lib/prisma";
 import { lagKode, ryddGamleSpill } from "@/lib/live/kruttonna";
 
 /** POST: læreren oppretter et nytt KRUTTØNNA-spill og får en kode. */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: NextRequest) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/live:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as { antallLag?: number; varighetMin?: number };

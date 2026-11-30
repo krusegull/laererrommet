@@ -6,7 +6,17 @@ import { classProfileUpdateSchema } from "@/lib/validations";
 import { getOwnedClass } from "@/lib/klassekart/getOwnedClass";
 import { sortByName } from "@/lib/sortByName";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handleGet(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/klassekart/[classId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -34,7 +44,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cla
   });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handlePatch(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten PATCH /api/klassekart/[classId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -63,7 +83,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ cl
   return NextResponse.json({ class: { id: updated.id, name: updated.name } });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handleDelete(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/klassekart/[classId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

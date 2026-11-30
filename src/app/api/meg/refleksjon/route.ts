@@ -24,7 +24,17 @@ utvikling, eller motsetninger mellom hva de sier og hva de gjør), og still 2-3
 utviklende spørsmål som hjelper dem reflektere videre. Vær varm, nysgjerrig og
 aldri dømmende — dette er lærerens mest private rom. Norsk bokmål.`;
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/meg/refleksjon:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

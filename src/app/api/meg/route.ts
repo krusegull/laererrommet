@@ -8,7 +8,17 @@ import { privateNoteSchema } from "@/lib/validations";
 // Vi stoler aldri på en userId fra klienten — kun den innloggede brukerens
 // egen sesjon avgjør hvilke notater som hentes, opprettes eller slettes.
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: Request) {
+  try {
+    return await handleGet(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/meg:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -28,7 +38,17 @@ export async function GET(request: Request) {
   return NextResponse.json({ notes });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/meg:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -50,7 +70,17 @@ export async function POST(request: Request) {
   return NextResponse.json({ note });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(request: Request) {
+  try {
+    return await handleDelete(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/meg:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

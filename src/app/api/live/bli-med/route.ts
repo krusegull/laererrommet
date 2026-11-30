@@ -3,7 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { lagToken } from "@/lib/live/kruttonna";
 
 /** POST (offentlig): elev blir med i et spill med kode og fornavn. */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: NextRequest) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/live/bli-med:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as { kode?: string; navn?: string };
   const kode = String(body.kode ?? "").replace(/\D/g, "");
   let navn = String(body.navn ?? "").replace(/\s+/g, " ").trim().slice(0, 20);

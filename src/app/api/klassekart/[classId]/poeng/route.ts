@@ -11,7 +11,17 @@ import { resolveStudentLink } from "@/lib/vurdering/resolveStudentLink";
  * GET: klassens siste tildelinger (gruppert per batch) og poengsum per
  * klassekart-elev i valgt fag (?fag=...), valgfritt filtrert på tema (?tema=...).
  */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handleGet(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/klassekart/[classId]/poeng:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(request: NextRequest, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -93,7 +103,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 /** POST: gi plusspoeng til én eller flere klassekart-elever (f.eks. en gruppe). */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handlePost(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/klassekart/[classId]/poeng:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -150,7 +170,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ cla
 }
 
 /** DELETE ?batch=<batchId>: angre en hel tildeling. */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handleDelete(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/klassekart/[classId]/poeng:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(request: NextRequest, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

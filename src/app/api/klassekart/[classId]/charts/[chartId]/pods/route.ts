@@ -8,7 +8,20 @@ import { getOwnedChart } from "@/lib/klassekart/getOwnedChart";
 import { generateSeating } from "@/lib/klassekart/seating";
 import type { LockEntry } from "@/lib/klassekart/types";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handlePut(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten PUT /api/klassekart/[classId]/charts/[chartId]/pods:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePut(
   request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {
