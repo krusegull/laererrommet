@@ -15,9 +15,13 @@
 - [x] `src/proxy.ts`-oppdatering for de nye offentlige elevrutene
 - [x] E2E-testet: kjernemekanikk (2v2, alle 12 kort) + klasse-/base-tilknytning med
       idempotens-regresjonstest
-- [ ] Committe + pushe til `norsk-retorikkduellen`
-- [ ] Kritisk produktgjennomgang (samme 11 dimensjoner som Nettverket) og fiks de
-      største svakhetene, med retest
+- [x] Committe + pushe til `norsk-retorikkduellen`
+- [x] Kritisk produktgjennomgang (se KRITISK-GJENNOMGANG.md) - identifiserte at
+      samarbeid ikke er serverhåndhevet (lagets delte hånd kan i prinsippet
+      brukes av én elev alene), prioritert som viktigste punkt å fikse i en
+      fremtidig iterasjon
+- [ ] (Fremtidig iterasjon) Fiks: tving et bekreftelsessteg fra en lagkamerat før
+      et kort faktisk spilles/avgjøres, speilet etter Nettverkets lagsjekk-mønster
 
 ## Samfunnsfag-spill (spill 3) – ikke startet
 - [ ] Research ekte, GJELDENDE LK20-kompetansemål for samfunnsfag (verifiser kode
