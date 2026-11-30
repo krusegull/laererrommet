@@ -12,7 +12,17 @@ async function eget(id: string, userId: string) {
 }
 
 /** GET: hele spillet for storskjermen (bare læreren som eier spillet). */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    return await handleGet(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/live/[id]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
   const { id } = await params;
@@ -65,7 +75,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 }
 
 /** POST: lærerens handlinger – fordel, flytt, kast, antallLag, start, stopp. */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    return await handlePost(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/live/[id]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
   const { id } = await params;

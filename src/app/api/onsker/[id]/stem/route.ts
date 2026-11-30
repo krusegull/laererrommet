@@ -3,7 +3,20 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    return await handlePost(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/onsker/[id]/stem:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -31,7 +44,20 @@ export async function POST(
   return NextResponse.json({ ok: true });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    return await handleDelete(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/onsker/[id]/stem:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {

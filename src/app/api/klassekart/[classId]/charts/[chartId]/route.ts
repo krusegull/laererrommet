@@ -5,7 +5,20 @@ import { prisma } from "@/lib/prisma";
 import { chartUpdateSchema } from "@/lib/validations";
 import { getOwnedChart } from "@/lib/klassekart/getOwnedChart";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handleGet(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/klassekart/[classId]/charts/[chartId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(
   _request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {
@@ -37,7 +50,20 @@ export async function GET(
   });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handlePatch(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten PATCH /api/klassekart/[classId]/charts/[chartId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(
   request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {
@@ -81,7 +107,20 @@ export async function PATCH(
   });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handleDelete(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/klassekart/[classId]/charts/[chartId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(
   _request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {

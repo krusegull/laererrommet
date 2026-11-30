@@ -7,7 +7,17 @@ import { chartCreateSchema } from "@/lib/validations";
 import { getOwnedClass } from "@/lib/klassekart/getOwnedClass";
 import { getOwnedChart } from "@/lib/klassekart/getOwnedChart";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handlePost(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/klassekart/[classId]/charts:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

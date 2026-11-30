@@ -49,7 +49,17 @@ function visning(state: LagState, megId: string, medlemmer: { id: string; navn: 
   };
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: NextRequest) {
+  try {
+    return await handleGet(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/live/spiller:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet(request: NextRequest) {
   const spiller = await finnSpiller(request.nextUrl.searchParams.get("token"));
   if (!spiller) return NextResponse.json({ error: "Ukjent spiller" }, { status: 404 });
   const { spill } = spiller;
@@ -68,7 +78,17 @@ export async function GET(request: NextRequest) {
 }
 
 /** POST: eleven klipper en ledning. */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: NextRequest) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/live/spiller:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as { token?: string; sporsmal?: number; valg?: number };
   const spiller = await finnSpiller(body.token ?? null);
   if (!spiller || spiller.lag === null) return NextResponse.json({ error: "Ukjent spiller" }, { status: 404 });

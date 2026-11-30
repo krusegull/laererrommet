@@ -6,7 +6,17 @@ import { directMessageSchema } from "@/lib/validations";
 import { getConversations } from "@/lib/conversations";
 import { createNotification } from "@/lib/notifications";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET() {
+  try {
+    return await handleGet();
+  } catch (error) {
+    console.error("Uventet feil i ruten GET /api/meldinger:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleGet() {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
@@ -16,7 +26,17 @@ export async function GET() {
   return NextResponse.json({ conversations });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/meldinger:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

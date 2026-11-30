@@ -62,7 +62,20 @@ async function groupsFromInstruction(students: StudentLite[], instruks: string):
   }
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handlePost(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/klassekart/[classId]/charts/[chartId]/grupper:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {

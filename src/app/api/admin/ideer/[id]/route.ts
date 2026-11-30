@@ -3,7 +3,20 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/requireAdmin";
 import { toggleRealizedSchema } from "@/lib/validations";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    return await handlePatch(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten PATCH /api/admin/ideer/[id]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {

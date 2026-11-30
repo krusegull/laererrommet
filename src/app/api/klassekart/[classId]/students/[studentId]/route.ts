@@ -7,7 +7,20 @@ import { classStudentSchema } from "@/lib/validations";
 import { getOwnedClass } from "@/lib/klassekart/getOwnedClass";
 import type { Grupper, LockEntry, PodSeats } from "@/lib/klassekart/types";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ classId: string; studentId: string }> }
+) {
+  try {
+    return await handlePatch(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten PATCH /api/klassekart/[classId]/students/[studentId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePatch(
   request: Request,
   { params }: { params: Promise<{ classId: string; studentId: string }> }
 ) {
@@ -42,7 +55,20 @@ export async function PATCH(
   return NextResponse.json({ student: { id: student.id, name: student.name, gender: student.gender } });
 }
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ classId: string; studentId: string }> }
+) {
+  try {
+    return await handleDelete(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten DELETE /api/klassekart/[classId]/students/[studentId]:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handleDelete(
   _request: Request,
   { params }: { params: Promise<{ classId: string; studentId: string }> }
 ) {

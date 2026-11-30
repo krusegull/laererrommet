@@ -12,7 +12,17 @@ import { sortByName } from "@/lib/sortByName";
  * bilde-import av et klasseromskart (se import-image/route.ts) før den
  * nummereringen ble filtrert bort der.
  */
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
+  try {
+    return await handlePost(_request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/klassekart/[classId]/students/strip-numbering:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(_request: Request, { params }: { params: Promise<{ classId: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });

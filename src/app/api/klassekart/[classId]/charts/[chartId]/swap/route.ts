@@ -7,7 +7,20 @@ import { swapSeatSchema } from "@/lib/validations";
 import { getOwnedChart } from "@/lib/klassekart/getOwnedChart";
 import type { LockEntry, PodSeats } from "@/lib/klassekart/types";
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ classId: string; chartId: string }> }
+) {
+  try {
+    return await handlePost(request, { params });
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/klassekart/[classId]/charts/[chartId]/swap:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ classId: string; chartId: string }> }
 ) {

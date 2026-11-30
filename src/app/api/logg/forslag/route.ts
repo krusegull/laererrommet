@@ -13,7 +13,17 @@ Se etter gjentakende mønstre i styrker og utviklingsområder, og gi 2-4 korte,
 konkrete observasjoner læreren kan bruke i videre oppfølging. Norsk bokmål,
 vennlig og profesjonell tone.`;
 
+/** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (error) {
+    console.error("Uventet feil i ruten POST /api/logg/forslag:", error);
+    return NextResponse.json({ error: "Noe gikk uventet galt. Prøv igjen." }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return NextResponse.json({ error: "Ikke innlogget" }, { status: 401 });
