@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Eye, RefreshCw, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Eye, Printer, RefreshCw, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { LockEntry, Pod, PodSeats, RoomObject, StudentLite } from "@/lib/klassekart/types";
 import { RoomCanvas } from "./RoomCanvas";
+import { PrintableSeatingChart } from "./PrintableSeatingChart";
 import styles from "./klassekart.module.css";
 
 interface PendingSwap {
@@ -17,6 +18,8 @@ interface PendingSwap {
 }
 
 export function SeatingView({
+  className,
+  chartLabel,
   roomObjects,
   podLayout,
   pods,
@@ -29,6 +32,8 @@ export function SeatingView({
   onOpenPresent,
   onOpenShare,
 }: {
+  className: string;
+  chartLabel: string;
   roomObjects: RoomObject[];
   podLayout: Pod[];
   pods: PodSeats;
@@ -121,6 +126,15 @@ export function SeatingView({
           <Button type="button" variant="ghost" size="sm" onClick={onOpenShare} disabled={!hasSeating}>
             <Users size={14} /> Del med én elev
           </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => window.print()}
+            disabled={!hasSeating}
+          >
+            <Printer size={14} /> Skriv ut
+          </Button>
         </div>
       </div>
 
@@ -196,6 +210,16 @@ export function SeatingView({
         </span>
         <span>Klikk to pulter for å bytte plass manuelt</span>
         <span>Klikk hengelås-ikonet for å låse en elev fast til plassen (f.eks. ved behov for syn/hørsel)</span>
+      </div>
+      <div className="print-area">
+        <PrintableSeatingChart
+          className={className}
+          chartLabel={chartLabel}
+          roomObjects={roomObjects}
+          podLayout={podLayout}
+          pods={pods}
+          students={students}
+        />
       </div>
     </div>
   );
