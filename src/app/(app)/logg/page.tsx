@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeStudentStatus } from "@/lib/studentStatus";
+import { sortByName } from "@/lib/sortByName";
 import { StudentListClient } from "./StudentListClient";
 
 export default async function LoggPage() {
@@ -12,7 +13,7 @@ export default async function LoggPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  const data = students.map((student) => ({
+  const data = sortByName(students, (s) => s.label).map((student) => ({
     id: student.id,
     label: student.label,
     logCount: student.logs.length,

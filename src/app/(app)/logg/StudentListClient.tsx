@@ -11,6 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { StudentStatus } from "@/lib/studentStatus";
 import { STATUS_LABEL } from "@/lib/studentStatus";
+import { sortByName } from "@/lib/sortByName";
 import { createStudent } from "./actions";
 
 interface StudentSummary {
@@ -40,7 +41,7 @@ export function StudentListClient({ students }: { students: StudentSummary[] }) 
   const [modalOpen, setModalOpen] = useState(false);
 
   const filtered = useMemo(() => {
-    return students.filter((student) => {
+    return sortByName(students, (s) => s.label).filter((student) => {
       const matchesSearch = student.label.toLowerCase().includes(search.toLowerCase());
       const matchesStatus = statusFilter === "all" || student.status === statusFilter;
       return matchesSearch && matchesStatus;

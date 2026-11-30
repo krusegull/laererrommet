@@ -5,7 +5,15 @@ import { Copy, ExternalLink, MonitorPlay, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/cn";
-import { PORTAL, PORTAL_URL, konkurranseUrl, portalUrl, type PortalFag, type PortalKonkurranse } from "@/lib/portal/katalog";
+import {
+  PORTAL,
+  PORTAL_URL,
+  buildLrPayload,
+  konkurranseUrl,
+  portalUrl,
+  type PortalFag,
+  type PortalKonkurranse,
+} from "@/lib/portal/katalog";
 
 export interface PortalKlasse {
   id: string;
@@ -27,19 +35,7 @@ export function PortalClient({ klasser }: { klasser: PortalKlasse[] }) {
       window.open(konkurranseUrl(k.id, fag.id), "_blank", "noopener");
       return;
     }
-    const navn = new Map(klasse.students.map((s) => [s.id, s.name]));
-    const lr = {
-      v: 1,
-      classId: klasse.id,
-      klasse: klasse.name,
-      fag: fag.id,
-      tema: tema.replace(/^.*– /, "").replace(/[«»]/g, ""),
-      alle: klasse.students.map((s) => ({ id: s.id, navn: s.name })),
-      lag: klasse.grupper.slice(0, 8).map((g, i) => ({
-        navn: "Gruppe " + (i + 1),
-        elever: g.map((id) => ({ id, navn: navn.get(id) ?? "" })),
-      })),
-    };
+    const lr = buildLrPayload(klasse, fag.id, tema.replace(/^.*– /, "").replace(/[«»]/g, ""));
     window.open(konkurranseUrl(k.id, fag.id, lr), "_blank", "noopener");
   }
 

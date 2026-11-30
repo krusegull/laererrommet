@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sortByName } from "@/lib/sortByName";
 import { ImporterClient } from "./ImporterClient";
 
 /**
@@ -10,11 +11,15 @@ import { ImporterClient } from "./ImporterClient";
  */
 export default async function PoengImporterPage() {
   const session = await getServerSession(authOptions);
-  const classes = await prisma.classProfile.findMany({
+  const classesRaw = await prisma.classProfile.findMany({
     where: { userId: session!.user.id },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, students: { orderBy: { name: "asc" }, select: { id: true, name: true } } },
+    select: { id: true, name: true, students: { select: { id: true, name: true } } },
   });
+  // Sortert alfabetisk i JS, ikke i databasen - se sortByName.
+  const classes = sortByName(classesRaw, (c) => c.name).map((c) => ({
+    ...c,
+    students: sortByName(c.students, (s) => s.name),
+  }));
 
   return (
     <div className="flex flex-col gap-6">

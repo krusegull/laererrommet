@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
+import { sortByName } from "@/lib/sortByName";
 import type { Grupper, Pod, PodSeats, StudentLite } from "@/lib/klassekart/types";
 import { PresentationOverlay } from "./PresentationOverlay";
 
@@ -52,7 +53,7 @@ export function GrupperEditor({
 
   const nameOf = new Map(students.map((s) => [s.id, s.name]));
   const assignedIds = new Set(manualGroups.flat());
-  const pool = students.filter((s) => !assignedIds.has(s.id));
+  const pool = sortByName(students.filter((s) => !assignedIds.has(s.id)), (s) => s.name);
 
   async function runRandom() {
     setRunning(true);

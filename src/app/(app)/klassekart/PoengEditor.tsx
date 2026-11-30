@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
+import { sortByName } from "@/lib/sortByName";
 import { ANDRE_FAG, MINE_FAG } from "@/lib/poeng/fag";
 import { portalFagId } from "@/lib/poeng/konkurranse";
-import { konkurranseUrl, konkurranserFor } from "@/lib/portal/katalog";
+import { buildLrPayload, konkurranseUrl, konkurranserFor } from "@/lib/portal/katalog";
 import type { Grupper, StudentLite } from "@/lib/klassekart/types";
 
 interface Batch {
@@ -110,19 +111,11 @@ export function PoengEditor({
     const id = portalFagId(fag);
     const settId = valgtSett?.id ?? id;
     const temaForLr = tema || valgtSett?.tema || "";
-    const lr = {
-      v: 1,
-      classId,
-      klasse: className,
-      fag: id,
-      tema: temaForLr,
-      // Hele klassen, så konkurransen kan blande nye lag selv.
-      alle: students.map((st) => ({ id: st.id, navn: st.name })),
-      lag: validGroups.slice(0, 8).map((g) => ({
-        navn: g.label,
-        elever: g.ids.map((sid) => ({ id: sid, navn: nameOf.get(sid) ?? "" })),
-      })),
-    };
+    const lr = buildLrPayload(
+      { id: classId, name: className, students, grupper: validGroups.map((g) => g.ids) },
+      id,
+      temaForLr
+    );
     const url = konkurranseUrl(settId, id, lr);
     window.open(url, "_blank", "noopener");
   }
@@ -360,7 +353,7 @@ export function PoengEditor({
         }
       >
         <div className="flex flex-wrap gap-2">
-          {students.map((s) => (
+          {sortByName(students, (s) => s.name).map((s) => (
             <button
               key={s.id}
               type="button"
