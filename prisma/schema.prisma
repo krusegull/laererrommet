@@ -59,6 +59,7 @@ model User {
   maal             Maal[]
   elevPoeng        ElevPoeng[]
   liveSpill        LiveSpill[]
+  samfunnOkt       SamfunnOkt[]
 }
 
 model Student {
@@ -98,6 +99,7 @@ model ClassProfile {
   students      ClassStudent[]
   seatingCharts SeatingChart[]
   elevPoeng     ElevPoeng[]
+  samfunnBase   SamfunnBase?
   createdAt     DateTime       @default(now())
 }
 
@@ -630,4 +632,52 @@ model LiveLag {
   versjon   Int       @default(0)
 
   @@unique([spillId, nr])
+}
+
+model SamfunnOkt {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kode       String           @unique
+  /// Hvilken sak som forhandles, f.eks. "klimatoppmotet" (se src/lib/forhandling/saker/)
+  sakId      String
+  /// "lobby" | "spill" | "slutt"
+  status     String           @default("lobby")
+  /// Knytter økta til en klasse, slik at resultatet kan skrives til SamfunnBase.
+  classProfileId String?
+  /// Forhandlingens tilstand (forslag, bekreftelser, rundehistorikk, målere). Se
+  /// src/lib/forhandling/motor.ts
+  state      Json             @default("{}")
+  versjon    Int              @default(0)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  spillere   SamfunnSpiller[]
+
+  @@index([userId])
+}
+
+model SamfunnSpiller {
+  id        String     @id @default(cuid())
+  oktId     String
+  okt       SamfunnOkt @relation(fields: [oktId], references: [id], onDelete: Cascade)
+  /// Hemmelig nøkkel som ligger i elevens nettleser
+  token     String     @unique
+  navn      String
+  /// Delegasjon-id i saken (f.eks. "solvik"), null før fordeling
+  delegasjon String?
+  sistSett  DateTime   @default(now())
+  createdAt DateTime   @default(now())
+
+  @@index([oktId])
+}
+
+model SamfunnBase {
+  id             String       @id @default(cuid())
+  classProfileId String       @unique
+  classProfile   ClassProfile @relation(fields: [classProfileId], references: [id], onDelete: Cascade)
+  /// Vedvarende tilstand: klima/økonomi/tillit-målere, gjennomførte forhandlinger.
+  /// Se src/lib/forhandling/base.ts
+  tilstand       Json         @default("{}")
+  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime     @default(now())
 }
