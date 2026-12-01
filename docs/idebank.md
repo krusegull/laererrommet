@@ -1175,3 +1175,17 @@ direkte i `ai-forslag/route.ts`. De resterende, IKKE bygget ennå:
    i dag (ingen elev-innlogging). **Lavest prioritet - ikke bygg.**
 
 Ikke bygg noen av disse før det bes om.
+
+## Sammenligne seg selv over tid - halvårlig tilbakeblikk (nevnt 2026-12-01)
+
+Produkteier foreslo: eleven (eller læreren, på elevens vegne) skal kunne
+sammenligne tilbakemeldinger/vurderinger fra STARTEN av halvåret med der
+eleven står NESTE halvår - et lengre tidsperspektiv enn "lukke løkka"-ideen
+over (som sammenligner to påfølgende tekster/vurderinger). Konkret ikke
+avklart ennå: om dette er en egen visning under Tilbakemeldingslogg/
+utviklingsgrafen (som allerede finnes), en eksport ved halvårsslutt, eller
+noe nytt. Gjenbruker trolig samme underliggende spørringsmønster som
+utviklingsgrafen/`getStudentOversikt`, bare med et eksplisitt halvårs-
+filter/sammenligningspunkt i stedet for en løpende graf.
+
+Ikke bygg før det bes om.
