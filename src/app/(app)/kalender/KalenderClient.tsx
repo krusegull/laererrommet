@@ -8,6 +8,7 @@ import { WeekView } from "./WeekView";
 import { MonthView } from "./MonthView";
 import { YearView } from "./YearView";
 import { EventModal, type CalendarEventItem, type CalendarSubjectItem } from "./EventModal";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { startOfWeek, addDays, monthGridDays, monthLabel, weekDays } from "./dateUtils";
 import { CALENDAR_CATEGORIES, CALENDAR_CATEGORY_LABELS } from "@/lib/validations";
 import { CALENDAR_CATEGORY_STYLES, subjectDotClass } from "@/lib/calendarColors";
@@ -62,7 +63,7 @@ export function KalenderClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setSubjectError(data.error ?? "Klarte ikke å legge til faget.");
         return;

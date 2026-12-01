@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Toggle } from "@/components/ui/Toggle";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { Button } from "@/components/ui/Button";
 import type { SettingsUser } from "./types";
 
@@ -61,7 +62,7 @@ export function PrivacySection({ user }: { user: SettingsUser }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setDeleteError(data.error ?? "Klarte ikke å slette kontoen.");
         setDeleting(false);

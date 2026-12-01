@@ -13,6 +13,7 @@ import { RosterEditor } from "./RosterEditor";
 import { SeatingView } from "./SeatingView";
 import { GrupperEditor } from "./GrupperEditor";
 import { PoengEditor } from "./PoengEditor";
+import { fetchJson, readJsonSafe } from "@/lib/fetchJson";
 import { PresentationOverlay } from "./PresentationOverlay";
 import { ShareOverlay } from "./ShareOverlay";
 
@@ -37,16 +38,6 @@ function currentIsoWeek(): number {
 function chartLabel(chart: { label: string; week: number | null; year: number | null }): string {
   if (chart.week) return "Uke " + chart.week + (chart.year ? " (" + chart.year + ")" : "");
   return chart.label;
-}
-
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "Noe gikk feil");
-  return data;
 }
 
 export function KlassekartClient() {
@@ -354,7 +345,7 @@ export function KlassekartClient() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ p1, s1, p2, s2, force }),
     });
-    const data = await res.json();
+    const data = await readJsonSafe(res);
     if (res.status === 409) {
       return { ok: false as const, locked: data.locked as { id: string; name: string }[] };
     }

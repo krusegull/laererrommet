@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 interface UserRow {
   id: string;
@@ -40,7 +41,7 @@ export function BrukereClient({
         body: JSON.stringify({ role }),
       });
       if (!res.ok) {
-        const data = await res.json();
+        const data = await readJsonSafe(res);
         setError(data.error ?? "Klarte ikke å endre rollen.");
         setUsers(prev);
       }

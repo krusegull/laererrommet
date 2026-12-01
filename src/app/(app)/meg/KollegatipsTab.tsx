@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { readJsonSafe } from "@/lib/fetchJson";
 import type { PrivateNoteItem } from "./types";
 
 export function KollegatipsTab({
@@ -32,7 +33,7 @@ export function KollegatipsTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "kollegatips", content, source: source || undefined }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å lagre tipset.");
         setSaving(false);

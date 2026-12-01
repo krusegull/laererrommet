@@ -8,6 +8,7 @@ import { useTheme } from "next-themes";
 import { Bell } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/cn";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { CALENDAR_CATEGORY_STYLES } from "@/lib/calendarColors";
 import type { NotificationItem } from "@/lib/types";
 import type { CALENDAR_CATEGORIES } from "@/lib/validations";
@@ -70,7 +71,7 @@ export function Topbar({
       try {
         const res = await fetch("/api/varsler");
         if (res.ok) {
-          const data = await res.json();
+          const data = await readJsonSafe(res);
           setNotifications(data.notifications);
         }
       } catch {

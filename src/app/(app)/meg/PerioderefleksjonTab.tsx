@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { LoadingDots } from "@/components/ui/LoadingDots";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MarkdownContent } from "@/components/MarkdownContent";
@@ -40,7 +41,7 @@ export function PerioderefleksjonTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "sporsmal", period }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å hente spørsmål.");
         setQuestionsLoading(false);
@@ -64,7 +65,7 @@ export function PerioderefleksjonTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "perioderefleksjon", content: reflection, period }),
       });
-      const saveData = await saveRes.json();
+      const saveData = await readJsonSafe(saveRes);
       if (!saveRes.ok) {
         setError(saveData.error ?? "Klarte ikke å lagre refleksjonen.");
         setSaving(false);
@@ -84,7 +85,7 @@ export function PerioderefleksjonTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "oppsummer", period, content: reflection }),
       });
-      const summaryData = await summaryRes.json();
+      const summaryData = await readJsonSafe(summaryRes);
       if (summaryRes.ok) {
         setSummary(summaryData.result);
       }

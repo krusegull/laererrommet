@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KruttonnaStil, lyd } from "@/components/kruttonna/stil";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 type Lag = {
   nr: number; navn: string; farge: string;
@@ -35,7 +36,8 @@ export function Storskjerm({ id }: { id: string }) {
     const r = await fetch(`/api/live/${id}`, { cache: "no-store" }).catch(() => null);
     if (!r) return;
     if (r.status === 404) { setFeil("Fant ikke spillet (spill slettes etter ett døgn)."); return; }
-    const j = (await r.json()) as Data;
+    const j = (await readJsonSafe(r)) as Data;
+    if (!j || j.naa === undefined) return;
     setAvvik(j.naa - Date.now());
     setD(j);
   }, [id]);

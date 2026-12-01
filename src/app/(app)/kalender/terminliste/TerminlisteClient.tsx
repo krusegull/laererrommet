@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingDots } from "@/components/ui/LoadingDots";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { TERMINLISTE_GRADES } from "@/lib/validations";
 import { TERMINLISTE_STYLE } from "@/lib/calendarColors";
 import { cn } from "@/lib/cn";
@@ -69,7 +70,7 @@ export function TerminlisteClient() {
           description: description || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å opprette hendelsen.");
         setSaving(false);

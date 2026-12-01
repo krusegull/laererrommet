@@ -6,6 +6,7 @@ import { Upload } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { LESSON_PLAN_SUBJECTS, LESSON_PLAN_GRADE_BANDS } from "@/lib/validations";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -57,7 +58,7 @@ export function NyttOppleggClient() {
 
     try {
       const res = await fetch("/api/undervisningsbanken", { method: "POST", body: formData });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å dele opplegget.");
         setSubmitting(false);

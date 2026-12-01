@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import type { SettingsUser } from "./types";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 export function ProfileSection({ user }: { user: SettingsUser }) {
   const router = useRouter();
@@ -41,7 +42,7 @@ export function ProfileSection({ user }: { user: SettingsUser }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å lagre.");
         setSaving(false);
@@ -74,7 +75,7 @@ export function ProfileSection({ user }: { user: SettingsUser }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(passwordForm),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setPasswordError(data.error ?? "Klarte ikke å endre passordet.");
         setPasswordSaving(false);

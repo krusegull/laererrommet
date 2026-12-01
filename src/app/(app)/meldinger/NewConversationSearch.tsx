@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Avatar } from "@/components/ui/Avatar";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 interface UserResult {
   id: string;
@@ -27,7 +28,7 @@ export function NewConversationSearch() {
       try {
         const res = await fetch(`/api/brukere?q=${encodeURIComponent(query)}`);
         if (res.ok) {
-          const data = await res.json();
+          const data = await readJsonSafe(res);
           setResults(data.users);
           setOpen(true);
         }

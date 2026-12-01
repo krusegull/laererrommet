@@ -53,6 +53,13 @@ async function getMaalContext(tekst: NonNullable<Awaited<ReturnType<typeof getOw
   );
 }
 
+/**
+ * Se samme begrunnelse i src/app/api/vurdering/elevtekster/route.ts -
+ * Neon-kaldstart kan ellers utløse funksjonstidsavbrudd før vårt eget
+ * try/catch fanger det.
+ */
+export const maxDuration = 30;
+
 /** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: Request, context: { params: Promise<{ tekstId: string }> }) {
   try {

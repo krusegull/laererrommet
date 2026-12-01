@@ -8,6 +8,16 @@ import { resolveKarakter } from "@/lib/vurdering/karakter";
 import { computeGoalContext } from "@/lib/vurdering/distanceToGoal";
 import type { SkalaEntry } from "@/lib/vurdering/types";
 
+/**
+ * Databasen (Neon) kan ha en kald oppstart når den har vært inaktiv - standard
+ * funksjonstidsavbrudd (10s) kan da slå til FØR vårt eget try/catch rekker å
+ * fange noe, og Vercel returnerer da sin egen feilside (ikke gyldig JSON) -
+ * dette er trolig årsaken til "Unexpected token 'A' ... is not valid JSON" ved
+ * opprettelse av elevtekst. Se samme resonnement i prisma.config.ts sin
+ * kommentar om Neon-kaldstart ved migrering.
+ */
+export const maxDuration = 30;
+
 /** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
 export async function GET(request: Request) {
   try {

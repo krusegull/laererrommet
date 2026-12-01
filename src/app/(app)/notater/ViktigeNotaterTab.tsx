@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { detectPriority, sortNotes } from "./noteUtils";
 import { NoteRow, type NoteRowItem } from "./NoteRow";
 import { NoteAddForm } from "./NoteAddForm";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 export function ViktigeNotaterTab() {
   const [items, setItems] = useState<NoteRowItem[]>([]);
@@ -41,7 +42,7 @@ export function ViktigeNotaterTab() {
         body: JSON.stringify({ content, priority }),
       });
       if (!res.ok) return;
-      const { note } = await res.json();
+      const { note } = await readJsonSafe(res);
       setItems((prev) => [
         ...prev,
         { id: note.id, content: note.content, priority: note.priority, completed: false, dismissed: false },

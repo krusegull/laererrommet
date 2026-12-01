@@ -11,16 +11,7 @@ import { cn } from "@/lib/cn";
 import type { Kriterium, SkalaEntry } from "@/lib/vurdering/types";
 import type { MalDetail, MalSummary } from "./types";
 import { ElevtekstEditor } from "./ElevtekstEditor";
-
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "Noe gikk feil");
-  return data;
-}
+import { fetchJson, readJsonSafe } from "@/lib/fetchJson";
 
 function newKriterium(): Kriterium {
   return { id: crypto.randomUUID(), name: "", description: "", weight: 0, ekstraBra: "", kompetansemaal: "" };
@@ -154,7 +145,7 @@ function MalerEditor() {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data.error ?? "Klarte ikke å lese filen");
       setOppgavetekstDraft(data.tekst);
       setOppgavetekstSaved(false);
@@ -203,7 +194,7 @@ function MalerEditor() {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data.error ?? "Klarte ikke å tolke teksten");
       const extracted: Kriterium[] = data.kriterier.map((k: Omit<Kriterium, "id">) => ({
         ...k,

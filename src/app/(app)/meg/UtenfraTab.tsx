@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { ReportErrorButton } from "@/components/ReportErrorButton";
 import { MarkdownContent } from "@/components/MarkdownContent";
 
@@ -22,7 +23,7 @@ export function UtenfraTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "utenfra" }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å hente innsikt akkurat nå.");
         setState("error");

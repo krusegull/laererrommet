@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/cn";
 import { ANDRE_FAG, DELTAKERPOENG, MINE_FAG, PLASSERINGSPOENG } from "@/lib/poeng/fag";
 import { fagFraPortal, plasseringer, type KonkurranseResultat } from "@/lib/poeng/konkurranse";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 interface ClassLite {
   id: string;
@@ -188,7 +189,7 @@ export function ImporterClient({ classes }: { classes: ClassLite[] }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ fag, tema, konkurranse: navn, dato, rader: gruppeRader }),
         });
-        const out = await res.json();
+        const out = await readJsonSafe(res);
         if (!res.ok) throw new Error(out.error ?? "Klarte ikke å lagre");
         total += out.count;
       }

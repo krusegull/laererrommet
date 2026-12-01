@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { STRENGTH_CATEGORIES, type StrengthsAssessment } from "@/lib/validations";
+import { readJsonSafe } from "@/lib/fetchJson";
 import type { PrivateNoteItem } from "./types";
 
 const DEFAULT_RATINGS: StrengthsAssessment = {
@@ -46,7 +47,7 @@ export function StyrkerTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "styrke_svakhet", content: JSON.stringify(ratings) }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å lagre vurderingen.");
         setSaving(false);

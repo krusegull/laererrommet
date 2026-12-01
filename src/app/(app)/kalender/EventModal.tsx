@@ -6,6 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { CALENDAR_CATEGORIES, CALENDAR_CATEGORY_LABELS } from "@/lib/validations";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 export interface CalendarSubjectItem {
   id: string;
@@ -101,7 +102,7 @@ export function EventModal({
           description: description || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å lagre hendelsen.");
         setSaving(false);

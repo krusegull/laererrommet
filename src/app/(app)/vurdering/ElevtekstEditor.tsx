@@ -13,6 +13,7 @@ import { resolveKarakterKvalifikator } from "@/lib/vurdering/karakterKvalifikato
 import type { ElevTekstKommentar, KommentarFarge, KriterieVurdering } from "@/lib/vurdering/types";
 import type { MalSummary, ElevTekstDetail, ElevTekstSummary } from "./types";
 import { AnnotatedText } from "./AnnotatedText";
+import { fetchJson } from "@/lib/fetchJson";
 
 interface ClassSummaryLite {
   id: string;
@@ -22,16 +23,6 @@ interface ClassSummaryLite {
 interface ClassStudentLite {
   id: string;
   name: string;
-}
-
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "Noe gikk feil");
-  return data;
 }
 
 function todayIso() {

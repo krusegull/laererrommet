@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Send } from "lucide-react";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 interface Message {
   id: string;
@@ -42,7 +43,7 @@ export function ConversationClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ receiverId: otherUserId, content }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å sende meldingen.");
         setSending(false);

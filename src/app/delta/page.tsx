@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KruttonnaStil, LEDNINGSFARGER, lyd } from "@/components/kruttonna/stil";
+import { readJsonSafe } from "@/lib/fetchJson";
 
 type Siste = { riktig: boolean; tekst: string; svar: string; w: string; av: string; t: number };
 type Pause = { til: number; type: "desarmert" | "bom" | "slutt"; poeng: number; oppsummering: { q: string; svar: string; w: string }[] };
@@ -109,7 +110,8 @@ function Spill({ token, ut }: { token: string; ut: () => void }) {
     const r = await fetch(`/api/live/spiller?token=${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
     if (!r) return;
     if (r.status === 404) return ut();
-    const d = (await r.json()) as Visning;
+    const d = (await readJsonSafe(r)) as Visning;
+    if (!d || d.naa === undefined) return;
     setAvvik(d.naa - Date.now());
     setV(d);
   }, [token, ut]);

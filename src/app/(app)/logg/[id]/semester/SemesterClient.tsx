@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { ReportErrorButton } from "@/components/ReportErrorButton";
 
 export function SemesterClient({
@@ -31,7 +32,7 @@ export function SemesterClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å generere oppsummeringen.");
         setState("error");

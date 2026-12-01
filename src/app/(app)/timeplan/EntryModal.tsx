@@ -6,6 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { TIMETABLE_DAY_LABELS } from "@/lib/validations";
+import { readJsonSafe } from "@/lib/fetchJson";
 import type { CalendarSubjectItem } from "../kalender/EventModal";
 
 export interface TimetableEntryItem {
@@ -75,7 +76,7 @@ export function EntryModal({
           notes: notes || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Klarte ikke å lagre oppføringen.");
         setSaving(false);

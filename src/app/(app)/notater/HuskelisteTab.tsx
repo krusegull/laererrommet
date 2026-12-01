@@ -6,6 +6,7 @@ import { TIMETABLE_DAY_LABELS } from "@/lib/validations";
 import { startOfWeek, addWeeks, getISOWeekNumber, formatShortDate, isSameWeek } from "./weekUtils";
 import { detectPriority, sortNotes } from "./noteUtils";
 import { NoteRow, type NoteRowItem } from "./NoteRow";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { NoteAddForm } from "./NoteAddForm";
 
 interface NoteItem extends NoteRowItem {
@@ -56,7 +57,7 @@ export function HuskelisteTab() {
         body: JSON.stringify({ weekStart: weekStart.toISOString(), dayOfWeek, content, priority }),
       });
       if (!res.ok) return;
-      const { note } = await res.json();
+      const { note } = await readJsonSafe(res);
       setItems((prev) => [
         ...prev,
         { id: note.id, dayOfWeek: note.dayOfWeek, content: note.content, priority: note.priority, completed: false, dismissed: false },

@@ -6,6 +6,7 @@ import { Download, Heart, Star, Trash2, MessageSquareText } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
 
@@ -91,7 +92,7 @@ export function LessonPlanDetailClient({ plan }: { plan: LessonPlanDetail }) {
           whatDidntWork: whatDidntWork || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setRatingError(data.error ?? "Klarte ikke å lagre vurderingen.");
         setRatingSaving(false);

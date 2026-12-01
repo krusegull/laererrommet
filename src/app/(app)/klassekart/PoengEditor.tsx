@@ -10,6 +10,7 @@ import { sortByName } from "@/lib/sortByName";
 import { ANDRE_FAG, MINE_FAG } from "@/lib/poeng/fag";
 import { portalFagId } from "@/lib/poeng/konkurranse";
 import { buildLrPayload, konkurranseUrl, konkurranserFor } from "@/lib/portal/katalog";
+import { readJsonSafe } from "@/lib/fetchJson";
 import type { Grupper, StudentLite } from "@/lib/klassekart/types";
 
 interface Batch {
@@ -81,7 +82,7 @@ export function PoengEditor({
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/klassekart/${classId}/poeng?fag=${encodeURIComponent(fag)}&kategori=${kategori}`);
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data.error ?? "Klarte ikke å hente poeng");
       setTotals(data.totals);
       setRecent(data.recent);
@@ -133,7 +134,7 @@ export function PoengEditor({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ classStudentIds: ids, fag, poeng, tema, kilde, gruppe, dato, kategori }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data.error ?? "Klarte ikke å gi poeng");
       const who = gruppe ?? (ids.length === 1 ? nameOf.get(ids[0]) : ids.length + " elever");
       setFlash((poeng > 0 ? "+" : "") + poeng + (kategori === "atferd" ? " atferd" : "") + " til " + who);
@@ -152,7 +153,7 @@ export function PoengEditor({
       const res = await fetch(`/api/klassekart/${classId}/poeng?batch=${encodeURIComponent(batchId)}`, {
         method: "DELETE",
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data.error ?? "Klarte ikke å angre");
       await load();
     } catch (e) {

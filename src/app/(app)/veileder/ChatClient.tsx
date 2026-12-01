@@ -6,6 +6,7 @@ import { Send } from "lucide-react";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { ReportErrorButton } from "@/components/ReportErrorButton";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { Avatar } from "@/components/ui/Avatar";
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { linkifyCitations } from "@/lib/citations";
@@ -63,7 +64,7 @@ export function ChatClient({ initialMessages }: { initialMessages: Message[] }) 
         });
 
         if (res.ok) {
-          const data = await res.json();
+          const data = await readJsonSafe(res);
           setMessages((prev) => [
             ...prev,
             { id: data.message.id, role: "assistant", content: data.message.content },

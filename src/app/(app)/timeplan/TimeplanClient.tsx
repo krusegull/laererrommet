@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { Input } from "@/components/ui/Input";
 import { EntryModal, type TimetableEntryItem } from "./EntryModal";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { timeToMinutes, isDateInRange } from "./timeUtils";
 import { TIMETABLE_DAY_LABELS } from "@/lib/validations";
 import { subjectDotClass, subjectBorderClass } from "@/lib/calendarColors";
@@ -124,7 +125,7 @@ export function TimeplanClient() {
           endDate: new Date(breakEnd).toISOString(),
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setBreakError(data.error ?? "Klarte ikke å legge til ferieperioden.");
         return;

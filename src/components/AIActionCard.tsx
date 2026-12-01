@@ -6,6 +6,7 @@ import { Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { readJsonSafe } from "@/lib/fetchJson";
 import { ReportErrorButton } from "@/components/ReportErrorButton";
 import { Card } from "@/components/ui/Card";
 import { MarkdownContent } from "@/components/MarkdownContent";
@@ -43,7 +44,7 @@ export function AIActionCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) {
         setError(data.error ?? "Noe gikk galt. Prøv igjen.");
         setState("error");
