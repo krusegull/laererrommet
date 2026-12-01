@@ -16,8 +16,12 @@
 - [x] `src/proxy.ts`-oppdatering for de nye offentlige elevrutene (i samme commit)
 - [x] E2E-testet: kjernemekanikk (6 elever, alle 3 runder) + uenighet-straff via
       lås-runde + klasse-/base-tilknytning med idempotens-regresjonstest
-- [ ] Committe + pushe til `samfunnsfag-forhandlingsbordet`
-- [ ] Kritisk produktgjennomgang (samme 11 dimensjoner som de to andre spillene)
+- [x] Committe + pushe til `samfunnsfag-forhandlingsbordet`
+- [x] Kritisk produktgjennomgang (se KRITISK-GJENNOMGANG.md) - identifiserte at
+      bekreftelsesterskelen (fast på 2) ikke skalerer med delegasjonsstørrelse, og
+      at spillglede mangler et ekte risk/reward-element i selve valget
+- [ ] (Fremtidig iterasjon) Fiks: skaler bekreftelsesterskelen med delegasjons-
+      størrelse (flertall, ikke fast tall 2)
 
 ## Status for hele trilogien
 Alle tre spill (Nettverket, Retorikkduellen, Forhandlingsbordet) er nå bygget og
