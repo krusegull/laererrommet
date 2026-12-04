@@ -28,8 +28,10 @@ export const config = {
      * - /login, /register (auth-sider)
      * - /api/auth/*, /api/register (auth-endepunkter)
      * - /delta, /api/live/bli-med, /api/live/spiller (elevene i live-spill – ingen konto)
+     * - /delegasjon, /api/forhandling/bli-med, /api/forhandling/spiller (elevene i
+     *   Forhandlingsbordet – ingen konto)
      * - Next.js interne ruter og statiske filer
      */
-    "/((?!$|login|register|api/auth|api/register|delta|api/live/bli-med|api/live/spiller|_next/static|_next/image|favicon.ico).*)",
+    "/((?!$|login|register|api/auth|api/register|delta|api/live/bli-med|api/live/spiller|delegasjon|api/forhandling/bli-med|api/forhandling/spiller|_next/static|_next/image|favicon.ico).*)",
   ],
 };
