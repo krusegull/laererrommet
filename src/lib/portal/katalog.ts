@@ -104,6 +104,7 @@ export const PORTAL: PortalFag[] = [
         ],
         konkurranser: [
           { id: "krle-hinduismen", navn: "YUGA", beskrivelse: "Begrepskampen om hinduismen", antall: 55 },
+          { id: "krle-hinduismen-s8-12", navn: "YUGA – side 8–12", beskrivelse: "Kunnskapskamp om Horisonter 9, side 8–12", antall: 55 },
         ],
       },
     ],
