@@ -191,8 +191,10 @@ export const PORTAL_GENERATE_DOC_TYPES = [
   "text/plain",
 ] as const;
 export const PORTAL_GENERATE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const PORTAL_GENERATE_FILE_MAX_SIZE = 8 * 1024 * 1024; // 8 MB - foto av boksider veier mer enn ren tekst
-export const PORTAL_GENERATE_MAX_IMAGES = 6; // nok til et lite kapittel fotografert side for side
+export const PORTAL_GENERATE_FILE_MAX_SIZE = 8 * 1024 * 1024; // 8 MB - ett enkeltbilde, eller en tekst-PDF/docx/txt
+// Et helt fotografert/skannet kapittel (PDF): Anthropic støtter opptil 100 sider/32 MB per PDF.
+export const PORTAL_GENERATE_PDF_MAX_SIZE = 30 * 1024 * 1024; // 30 MB
+export const PORTAL_GENERATE_MAX_IMAGES = 20; // et kortere utdrag - for et helt kapittel: last opp som samlet PDF i stedet
 export const PORTAL_GENERATE_TEXT_MAX_LENGTH = KRITERIER_TEXT_MAX_LENGTH;
 
 export const lessonPlanSchema = z.object({

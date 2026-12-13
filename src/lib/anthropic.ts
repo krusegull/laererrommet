@@ -124,6 +124,65 @@ export async function askClaudeWithImages({
   throw new Error("Klarte ikke å nå KI-tjenesten etter flere forsøk. Prøv igjen om litt.");
 }
 
+/**
+ * Sender en hel PDF til Claude som et vision-dokument (motsatt av ren
+ * tekstutlesing i extractFileText) - Claude leser da selve SIDENE, slik at
+ * dette også fungerer for en skannet/fotografert PDF uten tekstlag. Dekker
+ * et helt kapittel i ett kall (Anthropic støtter opptil 100 sider/32 MB per
+ * PDF), der et fast antall enkeltbilder ville blitt for lite.
+ */
+export async function askClaudeWithPdf({
+  system,
+  prompt,
+  pdfBase64,
+  maxTokens = 4096,
+}: {
+  system: string;
+  prompt: string;
+  pdfBase64: string;
+  maxTokens?: number;
+}): Promise<string> {
+  const anthropic = getClient();
+  if (!anthropic) {
+    throw new AIUnavailableError();
+  }
+
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await anthropic.messages.create({
+        model: MODEL,
+        max_tokens: maxTokens,
+        system,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 } },
+              { type: "text", text: prompt },
+            ],
+          },
+        ],
+      });
+
+      const textBlock = response.content.find((block) => block.type === "text");
+      if (textBlock && textBlock.type === "text") {
+        return textBlock.text;
+      }
+      throw new Error("Tomt svar fra KI-tjenesten");
+    } catch (error) {
+      lastError = error;
+      if (attempt < MAX_RETRIES) {
+        await sleep(RETRY_DELAY_MS * attempt);
+      }
+    }
+  }
+
+  console.error("Anthropic API feilet etter flere forsøk:", lastError);
+  throw new Error("Klarte ikke å nå KI-tjenesten etter flere forsøk. Prøv igjen om litt.");
+}
+
 export async function askClaudeWithImage({
   system,
   prompt,

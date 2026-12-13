@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { askClaude, askClaudeWithImages, AIUnavailableError } from "@/lib/anthropic";
+import { askClaude, askClaudeWithImages, askClaudeWithPdf, AIUnavailableError } from "@/lib/anthropic";
 import {
   extractFileText,
   UnsupportedFileError,
@@ -12,12 +12,14 @@ import {
   PORTAL_GENERATE_DOC_TYPES,
   PORTAL_GENERATE_IMAGE_TYPES,
   PORTAL_GENERATE_FILE_MAX_SIZE,
+  PORTAL_GENERATE_PDF_MAX_SIZE,
   PORTAL_GENERATE_MAX_IMAGES,
   PORTAL_GENERATE_TEXT_MAX_LENGTH,
 } from "@/lib/validations";
 
-/** KI-genereringen her kan ta mer enn standard tidsgrense for funksjonskjøring - utvid eksplisitt. */
-export const maxDuration = 60;
+/** KI-genereringen her kan ta mer enn standard tidsgrense for funksjonskjøring - utvid eksplisitt,
+ * en hel PDF av et kapittel tar lenger tid å lese enn en kort tekst. */
+export const maxDuration = 120;
 
 const MIN_PASTED_TEXT_LENGTH = 20;
 
@@ -97,22 +99,37 @@ async function handlePost(request: Request) {
         maxTokens: 8192,
       });
     } else if (file instanceof File && file.size > 0) {
-      if (file.size > PORTAL_GENERATE_FILE_MAX_SIZE) {
-        return NextResponse.json({ error: "Filen er for stor (maks 8 MB)" }, { status: 400 });
+      const isPdf = file.type === "application/pdf";
+      const maxSize = isPdf ? PORTAL_GENERATE_PDF_MAX_SIZE : PORTAL_GENERATE_FILE_MAX_SIZE;
+      if (file.size > maxSize) {
+        return NextResponse.json(
+          { error: `Filen er for stor (maks ${Math.round(maxSize / (1024 * 1024))} MB)` },
+          { status: 400 }
+        );
       }
       if (!(PORTAL_GENERATE_DOC_TYPES as readonly string[]).includes(file.type)) {
         return NextResponse.json({ error: "Filtypen støttes ikke. Bruk .docx, .pdf eller .txt." }, { status: 400 });
       }
-      let text: string;
       try {
-        text = await extractFileText(file);
+        const text = await extractFileText(file);
+        raw = await askClaude({ system: systemPrompt, messages: [{ role: "user", content: text }], maxTokens: 8192 });
       } catch (error) {
-        if (error instanceof UnsupportedFileError || error instanceof EmptyExtractedTextError) {
+        // En skannet/fotografert PDF har som regel ikke tekstlag - da leser Claude selve
+        // sidene direkte i stedet for å kreve at læreren skiller "tekst-PDF" fra "bilde-PDF".
+        if (error instanceof EmptyExtractedTextError && isPdf) {
+          const pdfBase64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+          raw = await askClaudeWithPdf({
+            system: systemPrompt,
+            prompt: "Les innholdet i PDF-en (kan være fotograferte/skannede sider) og lag spørsmålssettet som beskrevet.",
+            pdfBase64,
+            maxTokens: 8192,
+          });
+        } else if (error instanceof UnsupportedFileError || error instanceof EmptyExtractedTextError) {
           return NextResponse.json({ error: error.message }, { status: 400 });
+        } else {
+          throw error;
         }
-        throw error;
       }
-      raw = await askClaude({ system: systemPrompt, messages: [{ role: "user", content: text }], maxTokens: 8192 });
     } else if (typeof pastedText === "string" && pastedText.trim().length > 0) {
       const trimmed = pastedText.trim();
       if (trimmed.length < MIN_PASTED_TEXT_LENGTH) {

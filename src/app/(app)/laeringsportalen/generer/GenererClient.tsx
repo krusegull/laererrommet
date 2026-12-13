@@ -14,6 +14,7 @@ import {
   type GenSpm,
   type LynTier,
 } from "@/lib/portal/generateSett";
+import { PORTAL_GENERATE_MAX_IMAGES } from "@/lib/validations";
 
 const LYN_TIERS: LynTier[] = ["1", "2", "3", "4", "5"];
 
@@ -188,14 +189,16 @@ export function GenererClient() {
 
               <label className="flex cursor-pointer items-center gap-1.5 rounded-button border border-line px-3 py-2 text-sm font-medium text-foreground hover:border-primary hover:bg-background-subtle">
                 <Upload size={14} />
-                {bilder.length > 0 ? `${bilder.length} bilde(r) valgt` : "Ta/last opp bilder av boksider (maks 6)"}
+                {bilder.length > 0
+                  ? `${bilder.length} bilde(r) valgt`
+                  : `Ta/last opp enkeltbilder av boksider (maks ${PORTAL_GENERATE_MAX_IMAGES})`}
                 <input
                   ref={bilderInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
                   className="hidden"
-                  onChange={(e) => setBilder(Array.from(e.target.files ?? []).slice(0, 6))}
+                  onChange={(e) => setBilder(Array.from(e.target.files ?? []).slice(0, PORTAL_GENERATE_MAX_IMAGES))}
                 />
               </label>
               {bilder.length > 0 && (
@@ -211,6 +214,11 @@ export function GenererClient() {
                 </Button>
               )}
             </div>
+            <p className="text-xs text-foreground/50">
+              Et helt kapittel? Skann/fotografer sidene til ÉN samlet PDF (f.eks. med Notater, Adobe Scan e.l.) og
+              last den opp som fil over - det fungerer selv uten tekstlag i PDF-en. Enkeltbilder passer best til et
+              kortere utdrag.
+            </p>
 
             <label className="flex items-start gap-2 text-sm text-foreground/80">
               <input
