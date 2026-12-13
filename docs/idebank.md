@@ -1226,3 +1226,19 @@ Uavklart ennå (ingen detaljer utover dette er gitt):
 
 Ikke bygg før det bes om - produkteier ba eksplisitt om at forskning
 legges til grunn før noe spesifiseres eller bygges.
+
+## Skole-nivå undervisningsbank + deling på tvers av skoler/kommuner (nevnt 2026-12-13)
+
+Produkteier: hver skole skal kunne ha sin egen bank med undervisningsopplegg
+(skole-nivå, ikke bare per lærer slik Undervisningsbanken er i dag), i
+tillegg til mulighet for å legge inn undervisningsopplegg som deles på
+tvers av skoler og kommuner.
+
+Henger sammen med "OVERSIKT — alt samlet på ett sted" (nevnt 2026-09-18,
+over) som allerede skisserer en lignende tanke (én ansvarlig per skole
+laster opp opplegg som deles med andre skoler) - dette punktet presiserer
+at selve strukturen bør være skole-nivå først (egen bank per skole), med
+tverrskole-/tverrkommune-deling som et eget, påfølgende lag utover det.
+Ingen respons/vurdering gitt på ideen her, kun lagret som bedt om.
+
+Ikke bygg før det bes om.
