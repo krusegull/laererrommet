@@ -81,7 +81,34 @@ en reell differensiator mot Kahoot/Blooket, som ikke har noen kobling til norsk 
 3. **Full WCAG-revisjon** med automatiserte verktøy (axe/Lighthouse) og manuell tastaturnavigasjon.
 4. **Ekte DPIA og databehandleravtale** - kommunens egen prosess, ikke noe som bygges i kode.
 
-## 7. Navnevalg
+## 7. Salgsstrategi: samlet produkt, smalt salg
+
+To spørsmål ble stilt eksplisitt og besvart med research, ikke synsing (2026-12-13):
+
+**Bør vi bygge/selge én samlet plattform, eller en ren, smal undervisningsapp?**
+Data peker på å holde PRODUKTET samlet: norsk skole har en dokumentert, raskt voksende
+fragmentering - 660 ulike digitale tjenester tilgjengelig via Feide (opp fra ~160 i 2020,
+Udir/Utdanningsspeilet 2024), og forskning (bl.a. UiO-forsker Simona Bernotaite, Stortingets
+funn om at 65 % av lærere ikke opplever å ha nok tid til å ta i bruk nye digitale verktøy)
+peker på verktøysjungelen selv - ikke mangel på enkeltverktøy - som lærernes faktiske problem.
+
+**Men da er problemet DPIA/anskaffelse, ikke produktarkitektur.** Jo bredere datascope
+(vurdering, elevdata over tid), jo lengre godkjenningsprosess i en kommune. Løsningen er å
+holde produktet samlet, men gjøre SALGET faset/modulært: start med det laveste-DPIA-risiko-
+modulen (spill/Læringsportalen, ingen elevinnlogging, ingen varig lagret elevdata), og utvid
+til vurdering/klasseledelse først når en databehandleravtale uansett må på plass. Dette er
+grunnen til fase-stigen på `/skoleledelse` (Fase 1 → 2 → 3) og forslaget om bruksbasert
+betaling à la KS' BRUK-/AVT-modell i Fase 1 (pilotert med bl.a. Oslo kommune).
+
+Dette er IKKE en motsetning - "produktet er samlet" og "salgsmotoren er modulær" er to
+forskjellige akser. Se `docs/idebank.md`, seksjonene "Hvem selger vi til?" og
+"Forretningsmodell" (2026-09-01) for den bredere kunde-/kanalanalysen dette bygger videre på,
+inkludert konklusjonen om at B2C/enkeltlærer-salg er den svakeste veien grunnet
+personvernrisiko, og at "Europa/utlandet" er urealistisk på kort sikt siden hele
+kunnskapsgrunnlaget (LK20, Oslo kommunes KI-retningslinjer, norsk GDPR-tolkning) er
+Norge-spesifikt.
+
+## 8. Navnevalg
 
 Jeg har kalt denne versjonen **«Lærerrommet+»** i tekstene - samme kjente navn, signaliserer at det er
 en videreutvikling, ikke et konkurrerende produkt. Endre gjerne om du vil ha noe annet.
