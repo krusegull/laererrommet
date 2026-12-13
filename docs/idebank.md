@@ -984,7 +984,20 @@ samlet), opphavsrett ved å digitalisere en hel lærebok (annerledes enn
 elevtekster/egne ark, siden boka ikke er skrevet av læreren selv), og hva
 slags "spill" som er aktuelt (quiz? interaktiv fortelling? noe annet?).
 
-Ikke bygg før det bes om.
+**Bygget 2026-12-13 (v1, smalere enn opprinnelig idé):** `/laeringsportalen/generer`
+(`GenererClient.tsx`, API-rute `src/app/api/portal/generer`, skjema/prompt i
+`src/lib/portal/generateSett.ts`). Last opp tekst/PDF/docx ELLER inntil 6
+bilder av boksider om gangen (ikke en hel bok i ett kall - løser uavklart-
+punktet over med en praktisk grense i stedet for sideopp-deling). KI
+genererer et Jeopardy-aktig quiz-sett (kategorier + lynrunde), grunnet kun i
+det opplastede innholdet. Spilltypen ble dermed quiz, ikke undervisnings-
+opplegg eller interaktiv fortelling - de kan fortsatt bygges som egne,
+separate ideer senere. Opphavsrett løst med samme `rightsConfirmed`-
+bekreftelse som Undervisningsbanken allerede bruker, pluss at ingenting
+lagres eller deles: filen lastes ned og importeres av læreren selv med
+"Hent inn sett" i den eksisterende konkurransemotoren (se
+**OVERSIKT**-entryen for hvorfor det reposet ikke er en avhengighet i drift).
+Fase 2-undervisningsopplegg/samskriving fra samme kilde: ikke bygget.
 
 ## Ressursbibliotek: dele undervisningsopplegg direkte med elevene (nevnt 2026-11-15)
 
