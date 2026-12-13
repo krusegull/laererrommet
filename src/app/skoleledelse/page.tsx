@@ -10,6 +10,9 @@ import {
   TrendingUp,
   CheckCircle2,
   Mail,
+  ClipboardCheck,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -28,6 +31,36 @@ const SUBJECTS = [
   { fag: "Naturfag", andel: 61 },
   { fag: "Matematikk", andel: 58 },
   { fag: "KRLE", andel: 45 },
+];
+
+const PHASES = [
+  {
+    fase: "Fase 1",
+    varighet: "Start her",
+    icon: Gamepad2,
+    title: "Start med spillene",
+    description:
+      "Læringsportalen og de tre samarbeidsspillene. Ingen elevinnlogging, ingen varig lagret elevdata - lavest mulig terskel for et personvernombud å si ja til raskt.",
+    betaling: "Foreslått betaling: bruksbasert (à la KS' BRUK-modell) - betal for faktisk bruk, ikke en stor forhåndsavtale.",
+  },
+  {
+    fase: "Fase 2",
+    varighet: "Når databehandleravtale er på plass",
+    icon: ClipboardCheck,
+    title: "Utvid til vurdering og klasseledelse",
+    description:
+      "Tilbakemeldingslogg, KI-forslag til vurdering, klassekart og poeng. Krever en formell databehandleravtale siden elevdata nå lagres over tid.",
+    betaling: "Naturlig utvidelse av én allerede godkjent avtale - ikke en ny anskaffelsesprosess fra bunnen.",
+  },
+  {
+    fase: "Fase 3",
+    varighet: "Etter en vellykket pilot",
+    icon: Sparkles,
+    title: "Full plattform",
+    description:
+      "Planlegging, Undervisningsbanken og KI-veilederen forankret i egne retningslinjer - alt samlet, slik forskningen på digital fragmentering i skolen viser at lærere faktisk har mest nytte av.",
+    betaling: "",
+  },
 ];
 
 const TRUST = [
@@ -135,6 +168,43 @@ export default function SkoleledelsePage() {
               ))}
             </ul>
           </Card>
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-xl font-bold text-foreground">Slik kan dere starte - uten å binde dere til alt på én gang</h2>
+          <p className="mt-2 max-w-2xl text-sm text-foreground/60">
+            Norsk skole har en dokumentert, raskt voksende fragmentering - 660 ulike digitale
+            tjenester er tilgjengelig via Feide i dag, opp fra rundt 160 i 2020 (Udir,
+            Utdanningsspeilet 2024). Lærerrommet+ er bygget som ett samlet produkt nettopp for å
+            møte det - men det betyr ikke at dere må kjøpe alt sammen fra dag én.
+          </p>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {PHASES.map(({ fase, varighet, icon: Icon, title, description, betaling }, i) => (
+              <div key={fase} className="relative">
+                {i < PHASES.length - 1 && (
+                  <ArrowRight
+                    aria-hidden
+                    size={18}
+                    className="absolute -right-5 top-8 hidden text-foreground/20 lg:block"
+                  />
+                )}
+                <Card className="h-full">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={i === 0 ? "primary" : "neutral"}>{fase}</Badge>
+                    <span className="text-xs text-foreground/50">{varighet}</span>
+                  </div>
+                  <span className="mt-3 flex h-10 w-10 items-center justify-center rounded-button bg-primary/10 text-primary">
+                    <Icon size={18} />
+                  </span>
+                  <h3 className="mt-3 font-semibold text-foreground">{title}</h3>
+                  <p className="mt-1 text-sm text-foreground/60">{description}</p>
+                  {betaling && (
+                    <p className="mt-3 border-t border-line pt-3 text-xs text-foreground/50">{betaling}</p>
+                  )}
+                </Card>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-12">
