@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, ExternalLink, MonitorPlay, Trophy } from "lucide-react";
+import Link from "next/link";
+import { Copy, ExternalLink, MonitorPlay, Sparkles, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/cn";
@@ -88,11 +89,17 @@ export function PortalClient({ klasser }: { klasser: PortalKlasse[] }) {
                 : "Ingen grupper i klassekartet – lagene blandes tilfeldig i konkurransen."}
             </p>
           )}
+          <Link
+            href="/laeringsportalen/generer"
+            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            <Sparkles size={13} /> Generer nytt spørsmålssett
+          </Link>
           <a
             href={PORTAL_URL + "index.html"}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
             Åpne elevenes forside <ExternalLink size={13} />
           </a>

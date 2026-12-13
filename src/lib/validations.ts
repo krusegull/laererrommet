@@ -185,6 +185,16 @@ export const KRITERIER_FILE_ALLOWED_TYPES = [
 ] as const;
 export const KRITERIER_TEXT_MAX_LENGTH = 20000; // samme størrelsesorden som elevTekstCreateSchema sin tekst-grense
 
+export const PORTAL_GENERATE_DOC_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+] as const;
+export const PORTAL_GENERATE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const PORTAL_GENERATE_FILE_MAX_SIZE = 8 * 1024 * 1024; // 8 MB - foto av boksider veier mer enn ren tekst
+export const PORTAL_GENERATE_MAX_IMAGES = 6; // nok til et lite kapittel fotografert side for side
+export const PORTAL_GENERATE_TEXT_MAX_LENGTH = KRITERIER_TEXT_MAX_LENGTH;
+
 export const lessonPlanSchema = z.object({
   title: z.string().trim().min(1, "Tittel er påkrevd").max(200),
   subject: z.enum(LESSON_PLAN_SUBJECTS),
