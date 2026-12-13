@@ -1188,4 +1188,41 @@ noe nytt. Gjenbruker trolig samme underliggende spørringsmønster som
 utviklingsgrafen/`getStudentOversikt`, bare med et eksplisitt halvårs-
 filter/sammenligningspunkt i stedet for en løpende graf.
 
-Ikke bygg før det bes om.
+**Bygget 2026-12-13**: se `src/lib/vurdering/halvarssammenligning.ts` og
+`/logg/[id]/sammenligning` (branch `plattform-2027`) - buckets `FeedbackLog`
+og `MalOversikt`-data per halvår (vår/høst), viser de to kronologisk
+ytterste halvårene med data, inkl. snitt-delta per vurderingsmal.
+
+## Læringsstier for elever med norsk som andrespråk (nevnt 2026-12-13)
+
+Produkteier: hvordan lærer elever med norsk som andrespråk best - både å
+lære selve norskspråket raskere, OG å lære godt i andre fag samtidig (ikke
+vente med fagspråk til norsken "sitter"). Eksplisitt ønske om konkrete
+læringsstier, og at dette skal bygges på solid, oppdatert forskning på
+feltet før det spesifiseres nærmere - ikke antagelser.
+
+Uavklart ennå (ingen detaljer utover dette er gitt):
+- Om "læringsstier" betyr en egen modul/kategori i appen (et strukturert
+  progresjonsløp per elev, med delmål), et sett undervisningsopplegg i
+  Undervisningsbanken spesifikt rettet mot andrespråkselever, eller begge
+  deler.
+- Om dette er elev-vendt (appen har i dag ingen elev-innlogging/-flate,
+  nevnt flere andre steder i denne fila som en gjentatt begrensning) eller
+  lærer-vendt (et planleggings-/tilpasningsverktøy for LÆREREN).
+- Hvilket forskningsfelt som bør legges til grunn når dette researches -
+  sannsynlige retninger: andrespråksdidaktikk (bl.a. Cummins' skille
+  mellom hverdagsspråk/BICS og fagspråk/CALP - direkte relevant for
+  "norsk raskere OG fagspråk samtidig"), innholds- og språkintegrert
+  læring (CLIL/"language across the curriculum"), og norske
+  fagmiljøer/ressurser spesifikt for flerspråklig opplæring (f.eks.
+  NAFO). Merk: det tidligere Fargekodet-bias-funnet i "Forskningsforankrede
+  forslag..." over (Monash 2025, KI-vurdering straffer ikke tekster som
+  fremstår som andrespråk) er en annen, allerede løst delmengde av samme
+  tema - ikke en erstatning for denne ideen.
+- Berører samme personvernlinje som resten av appen hvis elevspesifikk
+  progresjon skal lagres (jf. "Personvern ved opplasting av elevtekster"
+  og "Vurdering"-notatene over) - ingen konkret løsning foreslått her
+  ennå, kun flagget.
+
+Ikke bygg før det bes om - produkteier ba eksplisitt om at forskning
+legges til grunn før noe spesifiseres eller bygges.
