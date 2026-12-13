@@ -3,26 +3,24 @@ import { getServerSession } from "next-auth";
 import {
   Sparkles,
   NotebookPen,
-  Users,
   BookOpen,
   CalendarDays,
   CalendarClock,
-  Rss,
-  FlaskConical,
   ArrowRight,
   Trophy,
+  Bomb,
+  Network,
+  Swords,
+  Globe2,
+  ClipboardCheck,
+  LayoutGrid,
+  Star,
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-
-const COMING_SOON = [
-  { title: "Klasseprofil", description: "Samlet oversikt og notater for klassene dine.", icon: Users },
-  { title: "Faglig feed", description: "Nyheter og innsikt relevant for din undervisning.", icon: Rss },
-  { title: "Forskning", description: "Forskningsbasert kunnskap oversatt til klasserommet.", icon: FlaskConical },
-];
 
 function formatNorwegianDate(date: Date) {
   const formatted = new Intl.DateTimeFormat("nb-NO", {
@@ -34,6 +32,45 @@ function formatNorwegianDate(date: Date) {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
+function HubCard({
+  href,
+  icon: Icon,
+  title,
+  description,
+  iconClass = "bg-primary/10 text-primary",
+  badge,
+}: {
+  href: string;
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  iconClass?: string;
+  badge?: string;
+}) {
+  return (
+    <Link href={href}>
+      <Card className="h-full transition-shadow hover:shadow-md">
+        <div className="flex items-start gap-4">
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-button ${iconClass}`}>
+            <Icon size={20} />
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-foreground">{title}</p>
+              {badge && (
+                <Badge variant="success" className="gap-1">
+                  <Star size={10} /> {badge}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-foreground/60">{description}</p>
+          </div>
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   const user = await prisma.user.findUnique({ where: { id: session!.user.id } });
@@ -42,7 +79,7 @@ export default async function DashboardPage() {
   const firstName = user.name.split(" ")[0];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Hei, {firstName}!</h1>
         <p className="mt-1 text-foreground/60">{formatNorwegianDate(new Date())}</p>
@@ -68,126 +105,111 @@ export default async function DashboardPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-foreground">Klar til bruk</h2>
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="text-lg font-semibold text-foreground">Spill og konkurranser</h2>
+          <Badge variant="primary">Nytt</Badge>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Link href="/veileder">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-primary/10 text-primary">
-                  <Sparkles size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">KI-veilederen</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Trygg, praktisk veiledning om KI-bruk i skolen — basert på Oslo kommunes
-                    retningslinjer.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link href="/logg">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-secondary/10 text-secondary">
-                  <NotebookPen size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">Tilbakemeldingslogg</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Hold styr på styrker og utviklingsområder for elevene dine over tid.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link href="/laeringsportalen">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-amber-500/10 text-amber-600">
-                  <Trophy size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">Læringsportalen og konkurranser</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Elevenes reiser og spill i samfunnsfag, KRLE og norsk. Start konkurranser med klassen og samle poeng.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link href="/undervisningsbanken">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-primary/10 text-primary">
-                  <BookOpen size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">Undervisningsbanken</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Del og finn undervisningsopplegg med andre lærere.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link href="/kalender">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-secondary/10 text-secondary">
-                  <CalendarDays size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">Kalender</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Planlegg undervisning og hold styr på viktige datoer.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link href="/timeplan">
-            <Card className="h-full transition-shadow hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-primary/10 text-primary">
-                  <CalendarClock size={20} />
-                </span>
-                <div>
-                  <p className="font-semibold text-foreground">Timeplan</p>
-                  <p className="mt-1 text-sm text-foreground/60">
-                    Din faste ukeplan, med fag og notater — gjentas hver uke, følger feriene dine.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
+          <HubCard
+            href="/nettverket"
+            icon={Network}
+            title="Nettverket (live)"
+            description="Fire elever i hver sin rolle løser en krise sammen - må bli enige før de kan gå videre."
+            iconClass="bg-primary/10 text-primary"
+            badge="Nytt"
+          />
+          <HubCard
+            href="/retorikk"
+            icon={Swords}
+            title="Retorikkduellen (live)"
+            description="To lag duellerer med skjulte argumentkort og avslører hverandres feilslutninger."
+            iconClass="bg-secondary/10 text-secondary"
+            badge="Nytt"
+          />
+          <HubCard
+            href="/forhandling"
+            icon={Globe2}
+            title="Forhandlingsbordet (live)"
+            description="Tre fiktive nasjoner forhandler en klimaavtale over tre runder."
+            iconClass="bg-amber-500/10 text-amber-600"
+            badge="Nytt"
+          />
+          <HubCard
+            href="/kruttonna"
+            icon={Bomb}
+            title="KRUTTØNNA (live)"
+            description="Rask, muntlig klassequiz på storskjerm - bomben går videre til neste lag for hvert riktige svar."
+            iconClass="bg-error/10 text-error"
+          />
+          <HubCard
+            href="/laeringsportalen"
+            icon={Trophy}
+            title="Læringsportalen og konkurranser"
+            description="Elevenes reiser og lagkonkurranser i samfunnsfag, KRLE, norsk og tverrfaglig - «Er du smartere enn en 8.-klassing?» og flere."
+            iconClass="bg-amber-500/10 text-amber-600"
+          />
         </div>
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-foreground">Kommer snart</h2>
+        <h2 className="mb-3 text-lg font-semibold text-foreground">Vurdering og klasseledelse</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {COMING_SOON.map(({ title, description, icon: Icon }) => (
-            <Card key={title} className="opacity-60">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-background-subtle text-foreground/40">
-                  <Icon size={20} />
-                </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-foreground/70">{title}</p>
-                    <Badge variant="neutral">Kommer snart</Badge>
-                  </div>
-                  <p className="mt-1 text-sm text-foreground/50">{description}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
+          <HubCard
+            href="/vurdering"
+            icon={ClipboardCheck}
+            title="Vurdering"
+            description="KI-forslag per kriterium - du tar alltid den endelige avgjørelsen."
+          />
+          <HubCard
+            href="/logg"
+            icon={NotebookPen}
+            title="Tilbakemeldingslogg"
+            description="Hold styr på styrker og utviklingsområder for elevene dine over tid."
+            iconClass="bg-secondary/10 text-secondary"
+          />
+          <HubCard
+            href="/klassekart"
+            icon={LayoutGrid}
+            title="Klassekart"
+            description="Sett elever, lag grupper og hent lagene rett inn i spillene og konkurransene."
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold text-foreground">Planlegging</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <HubCard
+            href="/undervisningsbanken"
+            icon={BookOpen}
+            title="Undervisningsbanken"
+            description="Del og finn undervisningsopplegg med andre lærere."
+          />
+          <HubCard
+            href="/kalender"
+            icon={CalendarDays}
+            title="Kalender"
+            description="Planlegg undervisning og hold styr på viktige datoer."
+            iconClass="bg-secondary/10 text-secondary"
+          />
+          <HubCard
+            href="/timeplan"
+            icon={CalendarClock}
+            title="Timeplan"
+            description="Din faste ukeplan, med fag og notater - gjentas hver uke, følger feriene dine."
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold text-foreground">KI-støtte</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <HubCard
+            href="/veileder"
+            icon={Sparkles}
+            title="KI-veilederen"
+            description="Trygg, praktisk veiledning om KI-bruk i skolen - basert på Oslo kommunes retningslinjer."
+          />
         </div>
       </section>
     </div>

@@ -32,8 +32,9 @@ export const config = {
      * - /duell, /api/retorikk/bli-med, /api/retorikk/spiller (elevene i Retorikkduellen – ingen konto)
      * - /delegasjon, /api/forhandling/bli-med, /api/forhandling/spiller (elevene i
      *   Forhandlingsbordet – ingen konto)
+     * - /skoleledelse (offentlig pitch-side for skoleledelse/kommune – ingen konto)
      * - Next.js interne ruter og statiske filer
      */
-    "/((?!$|login|register|api/auth|api/register|delta|api/live/bli-med|api/live/spiller|koble-til|api/nettverket/bli-med|api/nettverket/spiller|duell|api/retorikk/bli-med|api/retorikk/spiller|delegasjon|api/forhandling/bli-med|api/forhandling/spiller|_next/static|_next/image|favicon.ico).*)",
+    "/((?!$|login|register|api/auth|api/register|delta|api/live/bli-med|api/live/spiller|koble-til|api/nettverket/bli-med|api/nettverket/spiller|duell|api/retorikk/bli-med|api/retorikk/spiller|delegasjon|api/forhandling/bli-med|api/forhandling/spiller|skoleledelse|_next/static|_next/image|favicon.ico).*)",
   ],
 };

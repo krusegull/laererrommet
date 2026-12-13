@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { ArrowLeft, Lightbulb, Dumbbell, FileText, CalendarClock, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Lightbulb, Dumbbell, FileText, CalendarClock, CheckCircle2, Sparkles } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { getOwnedStudent } from "@/lib/getOwnedStudent";
 import { computeStudentStatus, STATUS_LABEL } from "@/lib/studentStatus";
@@ -55,6 +55,11 @@ export default async function StudentDetailPage({
             <h2 className="font-semibold text-foreground">Tidslinje</h2>
             <div className="flex gap-2">
               <NewFeedbackButton studentId={student.id} />
+              <Link href={`/logg/${student.id}/sammenligning`}>
+                <Button variant="secondary" size="sm">
+                  <Sparkles size={16} /> Halvårlig tilbakeblikk
+                </Button>
+              </Link>
               <Link href={`/logg/${student.id}/semester`}>
                 <Button variant="secondary" size="sm">
                   <FileText size={16} /> Semesteroppsummering
