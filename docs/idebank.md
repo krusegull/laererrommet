@@ -1255,3 +1255,46 @@ tverrskole-/tverrkommune-deling som et eget, påfølgende lag utover det.
 Ingen respons/vurdering gitt på ideen her, kun lagret som bedt om.
 
 Ikke bygg før det bes om.
+
+## Interessebasert læring for alle lærere (nevnt 2026-12-14)
+
+**Idé**: et verktøy der læreren legger inn interessene til en elev og får et
+ferdig, tilpasset læringsløp. Fotballskolen (se status under) er modellen/
+prototypen dette generaliseres fra.
+
+**Problem**: elever på lavt faglig nivå leser lite og mister motivasjonen.
+Tekster om det de faktisk bryr seg om, får dem til å lese.
+
+**Slik virker det**:
+- Læreren legger inn interesse, lesenivå og mål, f.eks. «PSG, midtstopper,
+  leser som en 8-åring».
+- KI lager lettleste tekster, ordlister, spørsmål og oppgaver i bolker.
+  Læreren leser gjennom og godkjenner.
+- Eleven får et løp der neste bolk låses opp når oppgavene er besvart, med
+  film, opplesning og en avslutning som viser hva eleven visste før og nå.
+
+**Oppbygging**: en lærerdel med KI som lager løpene, og en elevdel uten KI
+som deles med lenke, slik at elevene ikke trenger egen konto.
+
+**Personvern**: løpene lages ut fra interessen, ikke ut fra eleven — uten
+navn, diagnoser eller karakterer. Hvis mange lærere i Osloskolen skal bruke
+verktøyet, må det trolig godkjennes av kommunen (jf. "Feide-innlogging" og
+"Forretningsmodell"-notatene under "Utfordringer og hensyn" — samme
+administrative hindring som der: teknisk enkelt, men krever
+kommune-/skoleeier-godkjenning i større skala).
+
+**Status**: prototypen Fotballskolen er bygget og testet med to spillere
+(14.12.2026).
+
+Henger tematisk sammen med "Digitalisering av håndskrevne elevtekster" og
+"Lydopptak + transkribering" (begge over) ved at alle tre handler om å møte
+eleven der den er (lesenivå/modalitet), og med
+"Læringsstier for elever med norsk som andrespråk" (rett over) — begge er
+individuelt tilpassede progresjonsløp, men denne ideen tar utgangspunkt i
+elevens interesse som motivasjonskilde, ikke andrespråksdidaktikk spesifikt.
+Uavklart om de to læringssti-ideene bør bygges som samme underliggende
+"løp"-motor eller holdes separate.
+
+Ikke bygg videre før det bes om — prototypen (Fotballskolen) er allerede
+bygget og testet; generalisering til "alle lærere/alle interesser" er neste
+steg, men ikke igangsatt.
