@@ -42,6 +42,8 @@ export function GrupperEditor({
   const [result, setResult] = useState<RunResult>({ grupper, warnings: [] });
   const [running, setRunning] = useState(false);
   const [presentOpen, setPresentOpen] = useState(false);
+  const [moveSelected, setMoveSelected] = useState<string | null>(null);
+  const [resultDirty, setResultDirty] = useState(false);
 
   // Grupper har ingen fysisk plassering i rommet - til presentasjonen bygger
   // vi derfor en "pod" per gruppe på sparket, kun for å gjenbruke samme
@@ -92,6 +94,31 @@ export function GrupperEditor({
 
   function removeFromGroup(groupIndex: number, studentId: string) {
     setManualGroups((prev) => prev.map((g, i) => (i === groupIndex ? g.filter((id) => id !== studentId) : g)));
+  }
+
+  function toggleMoveSelect(studentId: string) {
+    setMoveSelected((prev) => (prev === studentId ? null : studentId));
+  }
+
+  function moveStudentToGroup(groupIndex: number) {
+    if (!moveSelected) return;
+    setResult((prev) => {
+      const next = prev.grupper.map((g) => g.filter((id) => id !== moveSelected));
+      next[groupIndex] = [...next[groupIndex], moveSelected];
+      return { ...prev, grupper: next };
+    });
+    setMoveSelected(null);
+    setResultDirty(true);
+  }
+
+  async function saveResultEdit() {
+    setRunning(true);
+    try {
+      setResult(await onRun({ mode: "manuell", manualGroups: result.grupper.filter((g) => g.length > 0) }));
+      setResultDirty(false);
+    } finally {
+      setRunning(false);
+    }
   }
 
   return (
@@ -215,31 +242,67 @@ export function GrupperEditor({
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-sm font-medium text-foreground">Siste gruppeinndeling</p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setPresentOpen(true)}
-            disabled={result.grupper.length === 0}
-          >
-            <Eye size={14} /> Vis til elevene
-          </Button>
+          <div className="flex items-center gap-2">
+            {resultDirty && (
+              <Button type="button" variant="primary" size="sm" onClick={saveResultEdit} loading={running}>
+                Lagre endringer
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setPresentOpen(true)}
+              disabled={result.grupper.length === 0}
+            >
+              <Eye size={14} /> Vis til elevene
+            </Button>
+          </div>
         </div>
         {result.grupper.length === 0 ? (
           <p className="text-sm text-foreground/50">Ingen grupper laget ennå.</p>
         ) : (
-          <div className="flex flex-wrap gap-3">
-            {result.grupper.map((group, i) => (
-              <Card key={i} className="min-w-[140px]">
-                <p className="mb-1 text-xs font-medium text-foreground/50">Gruppe {i + 1}</p>
-                <ul className="text-sm text-foreground">
-                  {group.map((id) => (
-                    <li key={id}>{nameOf.get(id) ?? "?"}</li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
+          <>
+            <p className="mb-2 text-xs text-foreground/50">
+              {moveSelected
+                ? `Klikk på gruppen du vil flytte ${nameOf.get(moveSelected) ?? ""} til.`
+                : "Klikk på en elev, og så på gruppen eleven skal flyttes til."}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {result.grupper.map((group, i) => (
+                <Card
+                  key={i}
+                  onClick={() => moveStudentToGroup(i)}
+                  className={cn(
+                    "min-w-[140px]",
+                    moveSelected && "cursor-pointer ring-1 ring-primary/30 hover:ring-primary"
+                  )}
+                >
+                  <p className="mb-1 text-xs font-medium text-foreground/50">Gruppe {i + 1}</p>
+                  <ul className="flex flex-col gap-1 text-sm text-foreground">
+                    {group.map((id) => (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleMoveSelect(id);
+                          }}
+                          className={cn(
+                            "rounded px-1 -mx-1 text-left",
+                            moveSelected === id && "bg-primary/10 text-primary font-medium"
+                          )}
+                        >
+                          {nameOf.get(id) ?? "?"}
+                        </button>
+                      </li>
+                    ))}
+                    {group.length === 0 && <li className="text-xs text-foreground/40">Tom gruppe</li>}
+                  </ul>
+                </Card>
+              ))}
+            </div>
+          </>
         )}
         {result.warnings.length > 0 && (
           <ul className="mt-2 flex flex-col gap-1 text-sm text-error">
