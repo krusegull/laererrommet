@@ -62,6 +62,7 @@ model User {
   nettverkOkt      NettverkOkt[]
   retorikkOkt      RetorikkOkt[]
   samfunnOkt       SamfunnOkt[]
+  tegneserieOppdrag TegneserieOppdrag[]
 }
 
 model Student {
@@ -781,4 +782,43 @@ model SamfunnBase {
   tilstand       Json         @default("{}")
   updatedAt      DateTime     @updatedAt
   createdAt      DateTime     @default(now())
+}
+
+/// Et tegneserie-oppdrag læreren oppretter: elevene lager en tegneserie av
+/// nøkkelscenen i boka si, med én rute (Virkemiddel) låst til kompetansemålet
+/// under. Se src/lib/tegneserie/motor.ts for rute-malen.
+model TegneserieOppdrag {
+  id             String               @id @default(cuid())
+  userId         String
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kode           String               @unique
+  tittel         String
+  /// Fritekst: kompetansemålet elevene skal vise gjennom virkemiddel-ruta (rute 3 av 6).
+  kompetansemaal String?
+  classProfileId String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  prosjekter     TegneserieProsjekt[]
+
+  @@index([userId])
+}
+
+/// Én elevs tegneserie innenfor et oppdrag - ingen konto, eleven blir med med
+/// kode og fornavn og identifiseres siden med token (se bli-med-ruten).
+model TegneserieProsjekt {
+  id        String            @id @default(cuid())
+  oppdragId String
+  oppdrag   TegneserieOppdrag @relation(fields: [oppdragId], references: [id], onDelete: Cascade)
+  /// Hemmelig nøkkel som ligger i elevens nettleser
+  token     String            @unique
+  navn      String
+  boktittel String?
+  scene     String?
+  /// 6 ruter: [{stemning, tekst, virkemiddel}], se src/lib/tegneserie/motor.ts
+  ruter     Json              @default("[]")
+  innlevert Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([oppdragId])
 }

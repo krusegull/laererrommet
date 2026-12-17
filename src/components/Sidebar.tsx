@@ -22,6 +22,7 @@ import {
   Network,
   Swords,
   Globe2,
+  BookImage,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -35,6 +36,7 @@ const PRIMARY_LINKS = [
   { href: "/nettverket", label: "Nettverket (live)", icon: Network },
   { href: "/retorikk", label: "Retorikkduellen (live)", icon: Swords },
   { href: "/forhandling", label: "Forhandlingsbordet (live)", icon: Globe2 },
+  { href: "/tegneserie", label: "Tegneserie av nøkkelscenen", icon: BookImage },
   { href: "/vurdering", label: "Vurdering", icon: ClipboardCheck },
   { href: "/undervisningsbanken", label: "Undervisningsbanken", icon: BookOpen },
   { href: "/meg", label: "Meg", icon: UserRound },
