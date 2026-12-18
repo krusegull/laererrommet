@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normaliserRuter } from "@/lib/tegneserie/motor";
+import { sortByName } from "@/lib/sortByName";
 
 /** GET: læreren ser ett tegneserie-oppdrag og elevenes innleverte/pågående prosjekter. */
 /** Ytre sikkerhetsnett - se samme mønster i ai-forslag/route.ts. */
@@ -21,7 +22,7 @@ async function handleGet({ id }: { id: string }) {
 
   const oppdrag = await prisma.tegneserieOppdrag.findFirst({
     where: { id, userId: session.user.id },
-    include: { prosjekter: { orderBy: { navn: "asc" } } },
+    include: { prosjekter: true },
   });
   if (!oppdrag) return NextResponse.json({ error: "Fant ikke oppdraget" }, { status: 404 });
 
@@ -30,11 +31,12 @@ async function handleGet({ id }: { id: string }) {
     kode: oppdrag.kode,
     tittel: oppdrag.tittel,
     kompetansemaal: oppdrag.kompetansemaal,
-    prosjekter: oppdrag.prosjekter.map((p) => ({
+    prosjekter: sortByName(oppdrag.prosjekter, (p) => p.navn).map((p) => ({
       id: p.id,
       navn: p.navn,
       boktittel: p.boktittel,
       scene: p.scene,
+      sjanger: p.sjanger,
       ruter: normaliserRuter(p.ruter),
       innlevert: p.innlevert,
       updatedAt: p.updatedAt.toISOString(),

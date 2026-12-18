@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Lock, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import {
   RUTE_MAL,
   STEMNINGER,
   VIRKEMIDLER,
   VIRKEMIDDEL_RUTE_INDEKS,
   TEGNEBUDSJETT,
+  INSTRUKSBUDSJETT,
   type Rute,
 } from "@/lib/tegneserie/motor";
+import { SJANGERE } from "@/lib/tegneserie/stil";
+import RutePanel from "@/components/tegneserie/RutePanel";
+import Avspilling from "@/components/tegneserie/Avspilling";
 
 const NOKKEL = "tegneserie_token";
 
@@ -19,6 +22,7 @@ type Prosjekt = {
   navn: string;
   boktittel: string | null;
   scene: string | null;
+  sjanger: string | null;
   ruter: Rute[];
   innlevert: boolean;
   oppdragTittel: string;
@@ -155,7 +159,7 @@ function Editor({ token }: { token: string }) {
     if (d && !d.error) setP(d);
   }
 
-  async function oppdaterMeta(felt: "boktittel" | "scene", verdi: string) {
+  async function oppdaterMeta(felt: "boktittel" | "scene" | "sjanger", verdi: string | null) {
     if (!p) return;
     setP({ ...p, [felt]: verdi });
     await fetch("/api/tegneserie/prosjekt", {
@@ -199,6 +203,7 @@ function Editor({ token }: { token: string }) {
   const rute = p.ruter[aktiv];
   const mal = RUTE_MAL[aktiv];
   const farge = STEMNINGER.find((s) => s.id === rute.stemning)?.farge ?? STEMNINGER[1].farge;
+  const sjanger = SJANGERE.find((s) => s.id === p.sjanger);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
@@ -224,6 +229,28 @@ function Editor({ token }: { token: string }) {
         />
       </div>
 
+      <div className="mb-6">
+        <p className="mb-2 text-sm font-semibold">
+          Hva slags bok er det? Velg stilen som passer boka di – det styrer farger og symboler i tegneserien
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {SJANGERE.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={p.sjanger === s.id}
+              onClick={() => oppdaterMeta("sjanger", p.sjanger === s.id ? null : s.id)}
+              className={`rounded-full border-2 px-3 py-1.5 text-sm font-medium transition ${
+                p.sjanger === s.id ? "border-foreground" : "border-transparent"
+              }`}
+              style={{ background: s.bg, color: s.id === "biografi" || s.id === "romantikk" || s.id === "hverdag" ? "#2B2420" : "#F5EFE2" }}
+            >
+              {s.navn}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
         {RUTE_MAL.map((m, i) => (
           <button
@@ -245,16 +272,12 @@ function Editor({ token }: { token: string }) {
 
       <div className="flex flex-wrap gap-6">
         <div className="min-w-0 flex-[999_1_480px]">
-          <div className="relative aspect-[4/3] min-h-[280px] overflow-hidden rounded-2xl" style={{ background: farge }}>
-            {rute.virkemiddel && (
-              <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-background">
-                Virkemiddel: {rute.virkemiddel}
-              </span>
-            )}
-            <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-4 text-background">
-              <p className="text-sm leading-relaxed">{rute.tekst || "Skriv hva som skjer her til høyre …"}</p>
-            </div>
+          <div className="min-h-[280px] overflow-hidden rounded-2xl">
+            <RutePanel rute={rute} ruteIndeks={aktiv} sjangerId={p.sjanger} stemningFarge={farge} visEtikett />
           </div>
+          <p className="mt-2 text-xs opacity-60">
+            Stil: {sjanger ? sjanger.navn : "Velg en bokstil under for å se farger og symboler"}
+          </p>
         </div>
 
         <div className="flex-[1_1_300px] space-y-4">
@@ -303,6 +326,24 @@ function Editor({ token }: { token: string }) {
             />
             <p className="mt-1 text-xs opacity-60">
               {rute.tekst.length} av {TEGNEBUDSJETT} tegn
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="bildeinstruks" className="mb-2 block text-sm font-semibold">
+              Hvordan skal ruta se ut? Beskriv med egne ord
+            </label>
+            <textarea
+              id="bildeinstruks"
+              rows={2}
+              maxLength={INSTRUKSBUDSJETT}
+              value={rute.bildeinstruks}
+              onChange={(e) => oppdaterAktivRute("bildeinstruks", e.target.value)}
+              placeholder="F.eks. «en drage flyr over et mørkt slott» eller «detektiven finner et spor i regnet»"
+              className="w-full rounded-md border border-line bg-background px-3 py-2 text-sm"
+            />
+            <p className="mt-1 text-xs opacity-60">
+              {rute.bildeinstruks.length} av {INSTRUKSBUDSJETT} tegn – blir til symboler i ruta automatisk
             </p>
           </div>
 
@@ -381,23 +422,15 @@ function HeleTegneserien({
         </p>
       )}
 
+      <Avspilling ruter={p.ruter} sjangerId={p.sjanger} />
+
       <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
         {p.ruter.map((r, i) => {
           const farge = STEMNINGER.find((s) => s.id === r.stemning)?.farge ?? STEMNINGER[1].farge;
           return (
-            <Card key={i} className="overflow-hidden p-0">
-              <div className="relative aspect-square p-3" style={{ background: farge }}>
-                <span className="text-[10px] font-bold uppercase tracking-wide text-white/80">
-                  Rute {i + 1} · {RUTE_MAL[i].tittel}
-                </span>
-                {r.virkemiddel && (
-                  <span className="absolute left-3 top-8 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-background">
-                    {r.virkemiddel}
-                  </span>
-                )}
-                <p className="absolute inset-x-3 bottom-3 line-clamp-4 text-xs leading-snug text-white">{r.tekst}</p>
-              </div>
-            </Card>
+            <div key={i} className="overflow-hidden rounded-2xl">
+              <RutePanel rute={r} ruteIndeks={i} sjangerId={p.sjanger} stemningFarge={farge} visEtikett kompakt />
+            </div>
           );
         })}
       </div>

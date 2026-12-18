@@ -814,7 +814,10 @@ model TegneserieProsjekt {
   navn      String
   boktittel String?
   scene     String?
-  /// 6 ruter: [{stemning, tekst, virkemiddel}], se src/lib/tegneserie/motor.ts
+  /// Sjangeren eleven har valgt (fantasy/krim/biografi osv.) - styrer stil og
+  /// effekter i visningen. Se src/lib/tegneserie/stil.ts.
+  sjanger   String?
+  /// 6 ruter: [{stemning, tekst, virkemiddel, bildeinstruks}], se src/lib/tegneserie/motor.ts
   ruter     Json              @default("[]")
   innlevert Boolean           @default(false)
   createdAt DateTime          @default(now())

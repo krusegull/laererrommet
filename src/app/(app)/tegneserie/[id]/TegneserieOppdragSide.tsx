@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { BookImage, Copy, Check, GraduationCap } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { RUTE_MAL, STEMNINGER, type Rute } from "@/lib/tegneserie/motor";
+import { STEMNINGER, type Rute } from "@/lib/tegneserie/motor";
+import RutePanel from "@/components/tegneserie/RutePanel";
 
 type Prosjekt = {
   id: string;
   navn: string;
   boktittel: string | null;
   scene: string | null;
+  sjanger: string | null;
   ruter: Rute[];
   innlevert: boolean;
   updatedAt: string;
@@ -114,22 +116,8 @@ function ProsjektKort({ p }: { p: Prosjekt }) {
       {harInnhold ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
           {p.ruter.map((r, i) => (
-            <div
-              key={i}
-              className="relative aspect-square overflow-hidden rounded-lg p-2"
-              style={{ background: stemningFarge(r.stemning) }}
-            >
-              <span className="text-[10px] font-bold uppercase tracking-wide text-white/80 drop-shadow">
-                {RUTE_MAL[i].tittel}
-              </span>
-              {r.virkemiddel && (
-                <span className="absolute left-2 top-6 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-background">
-                  {r.virkemiddel}
-                </span>
-              )}
-              <p className="absolute inset-x-2 bottom-2 line-clamp-3 text-[10px] leading-tight text-white drop-shadow">
-                {r.tekst}
-              </p>
+            <div key={i} className="overflow-hidden rounded-lg">
+              <RutePanel rute={r} ruteIndeks={i} sjangerId={p.sjanger} stemningFarge={stemningFarge(r.stemning)} visEtikett kompakt />
             </div>
           ))}
         </div>

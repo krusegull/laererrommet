@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { normaliserRuter, type Rute } from "@/lib/tegneserie/motor";
+import { SJANGERE } from "@/lib/tegneserie/stil";
 import type { Prisma } from "@/generated/prisma/client";
+
+const SJANGER_IDER = SJANGERE.map((s) => s.id) as string[];
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +21,7 @@ function visning(p: NonNullable<Awaited<ReturnType<typeof finnProsjekt>>>) {
     navn: p.navn,
     boktittel: p.boktittel,
     scene: p.scene,
+    sjanger: p.sjanger,
     ruter: normaliserRuter(p.ruter),
     innlevert: p.innlevert,
     oppdragTittel: p.oppdrag.tittel,
@@ -56,6 +60,7 @@ async function handlePost(request: NextRequest) {
     ruter?: Rute[];
     boktittel?: string | null;
     scene?: string | null;
+    sjanger?: string | null;
     innlevert?: boolean;
   };
   const p = await finnProsjekt(body.token ?? null);
@@ -66,6 +71,7 @@ async function handlePost(request: NextRequest) {
   if (body.ruter !== undefined) data.ruter = normaliserRuter(body.ruter) as unknown as Prisma.InputJsonValue;
   if (body.boktittel !== undefined) data.boktittel = body.boktittel ? String(body.boktittel).trim().slice(0, 200) : null;
   if (body.scene !== undefined) data.scene = body.scene ? String(body.scene).trim().slice(0, 300) : null;
+  if (body.sjanger !== undefined) data.sjanger = body.sjanger && SJANGER_IDER.includes(body.sjanger) ? body.sjanger : null;
   if (body.innlevert === true) data.innlevert = true;
 
   const oppdatert = await prisma.tegneserieProsjekt.update({
